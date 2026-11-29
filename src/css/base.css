@@ -1,10 +1,10 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
 html, body { min-height: 100%; }
+[hidden] { display: none !important; }
 
 body {
-  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
-  background-attachment: fixed;
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font);
   font-size: 16px;
@@ -22,7 +22,18 @@ body {
 h1 { font-size: 1.6rem; font-weight: 650; letter-spacing: -0.01em; }
 h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: var(--space-2); }
 .muted { color: var(--muted); }
-.eyebrow { color: var(--accent); font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; }
+
+/* Small label with a magenta marker. Text stays ivory-muted for contrast. */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--accent); border-radius: 2px; }
 
 .screen { animation: fade-in 0.25s var(--ease); }
 .screen[hidden] { display: none; }
@@ -33,16 +44,20 @@ h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: var(--space-2); }
   to { opacity: 1; transform: none; }
 }
 
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
 .bottom-nav {
   position: fixed;
   left: 0; right: 0; bottom: 0;
   display: flex;
   background: var(--surface);
   border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 18px rgba(13, 19, 25, 0.4);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .bottom-nav button {
+  position: relative;
   flex: 1;
   height: var(--nav-height);
   background: none;
@@ -50,7 +65,23 @@ h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: var(--space-2); }
   color: var(--muted);
   font: inherit;
   font-size: 0.8rem;
-  transition: color 0.2s var(--ease);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
 }
 
-.bottom-nav button.is-active { color: var(--accent); font-weight: 600; }
+/* Active tab: ivory label, magenta indicator bar and soft magenta tint. */
+.bottom-nav button.is-active { color: var(--text); font-weight: 650; background: var(--accent-soft); }
+.bottom-nav button::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 28%; right: 28%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.2s var(--ease);
+}
+.bottom-nav button.is-active::after { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

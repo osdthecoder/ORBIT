@@ -1,0 +1,1 @@
+`debug.keystore` is a public, throwaway Android DEBUG signing key (standard password "android"). It exists only so every CI-built debug APK has the same signature and installs over the previous one. It is NOT used for Play Store releases. The release key (Stage 10) is created separately and stored as a GitHub secret, never in the repo.

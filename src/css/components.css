@@ -2,44 +2,74 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-m);
+  box-shadow: var(--shadow-card);
   padding: var(--space-4);
   margin-bottom: var(--space-4);
 }
 
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
 
+/* Buttons */
 .btn {
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-s);
   padding: var(--space-3) var(--space-4);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text);
-  transition: transform 0.15s var(--ease), opacity 0.15s var(--ease);
+  transition: transform 0.15s var(--ease), background 0.15s var(--ease), border-color 0.15s var(--ease);
 }
-.btn:active { transform: scale(0.97); opacity: 0.9; }
-.btn-primary { background: var(--accent); }
-.btn-ghost { background: var(--surface-2); border: 1px solid var(--border); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:active { background: var(--accent-hover); }
+.btn-ghost { background: var(--surface-2); border-color: var(--border-strong); }
+.btn-ghost:active { border-color: var(--accent); }
 
+/* Inputs */
+.input {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-s);
+  padding: var(--space-3) var(--space-4);
+  font: inherit;
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.input::placeholder { color: var(--muted); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* Chips */
 .chip {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: var(--space-1) var(--space-3);
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--text);
 }
+.chip.is-selected { background: var(--accent-soft); border-color: var(--accent); }
 
+/* Progress */
+.progress { height: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s var(--ease); }
+
+/* Sync badges. Palette only, so state is also shown by shape:
+   Synced = solid dot, Pending = hollow ring, Failed = magenta border with a bar. */
 .sync {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 0.78rem;
+  color: var(--text);
   padding: var(--space-1) var(--space-3);
   border-radius: 999px;
-  border: 1px solid currentColor;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
 }
-.sync::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.sync-synced { color: var(--ok); }
-.sync-pending { color: var(--warn); }
-.sync-failed { color: var(--bad); }
+.sync::before { content: ""; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; }
+.sync-synced::before { background: var(--text); }
+.sync-pending { color: var(--muted); }
+.sync-pending::before { border: 2px solid var(--muted); }
+.sync-failed { border-color: var(--accent); background: var(--accent-soft); }
+.sync-failed::before { background: var(--accent); border-radius: 2px; width: 10px; height: 4px; }

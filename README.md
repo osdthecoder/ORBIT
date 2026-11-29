@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 1**: project architecture, design system, navigation shell and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 2** (builds on Stage 1): project architecture, design system (official magenta/slate/navy/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -20,8 +20,22 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 
 **If the build fails:** open the failed run, tap the step with the red cross, copy the last 30 or so lines and send them to me.
 
+## Updating an existing repo with a newer ZIP
+1. **Replace the workflow file once.** In your repo open `.github/workflows/build-apk.yml`, tap the pencil, select everything, paste the contents of the separate `build-apk.yml` file, and commit. (Automated unpacking cannot touch workflow files.)
+2. **Add file > Upload files**, choose the new ZIP (name must start with `orbit-`), leave it zipped, **Commit changes**.
+3. **Actions > Build APK > Run workflow.** It overwrites matching files, deletes the ZIP, commits, and builds.
+4. In the finished run, open the **Show theme tokens** step: the first lines should list `--magenta: #C5155D`. If they do not, the ZIP was not unpacked. Check that the ZIP is gone from your repo root.
+5. Download `orbit-debug-apk`, **delete any older app-debug.apk files from Downloads**, and **uninstall the old ORBIT app once** (this build uses a fixed debug key, so later builds install over each other). Then install.
+6. Open the app, then Profile. The About card shows `Build <id>`. The splash shows the same id. A new id after each build proves you are running the new APK.
+
+## Testing Stage 2
+- Splash (navy, ivory text, magenta orbiting dot), then 3 onboarding slides (first launch only), then sign in.
+- Without Supabase set up: a notice and "Preview app without account" appear. Tap it to enter the app. Profile shows "Preview mode". Sign out returns to sign in.
+- With Supabase set up (`supabase/SETUP.md`): register, enter the emailed code (or sign in directly if Confirm email is off), reach Home, close and reopen the app (you should stay signed in), sign out, sign in again, and try Forgot password.
+- Turn on airplane mode and try to sign in: you should see a clear "No internet connection" message.
+
 ## What you should see
-A dark navy app with "Your Life. In Order." on Home, a design-system preview card, and five bottom tabs (Home, Tasks, Planner, Track, Profile) that switch screens.
+Midnight Navy everywhere with "Your Life. In Order." on Home, a Slate Blue preview card with a magenta primary button, input, progress bar and sync badges, and five bottom tabs (Home, Tasks, Planner, Track, Profile). The active tab has a magenta bar on top and an ivory label.
 
 ## Notes
 - The ZIP is only needed once. Later stages are delivered the same way and unpacked by the same workflow.

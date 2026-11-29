@@ -1,7 +1,7 @@
 # OBSYRA ORBIT: Architecture
 
 - UI: vanilla HTML/CSS/JS modules in `src/`. No framework, no bundler.
-- Design tokens: `src/css/tokens.css` is the single source of style.
+- Design tokens: `src/css/tokens.css` is the single source of style; palette and rules are in `docs/DESIGN.md`.
 - Features: one folder per feature in `src/js/features/`, added per stage.
 - Data: local cache (IndexedDB) is what the UI reads; changes go into an outbox queue and sync to Supabase. Records get client-side UUIDs so retries cannot create duplicates. Sync states: Synced, Pending, Failed, with automatic retry.
 - Backend: Supabase Auth, Postgres with Row Level Security on every table, private Storage for audio.
@@ -12,3 +12,11 @@
 
 ## Stages
 1 Architecture and design system (this) | 2 Splash, onboarding, auth | 3 Dashboard and navigation | 4 Notes, tasks | 5 Reminders and voice | 6 Habits, goals, planner | 7 Tracking, analytics | 8 Motivation and character | 9 Settings, sync, export/backup | 10 Android integration, release AAB | 11 Testing
+
+## Stage 2 (auth)
+- Boot order: splash, restore session, onboarding (first run only), sign in/register, app shell.
+- Auth talks to Supabase Auth over plain `fetch` (`features/auth/api.js`). No SDK dependency.
+- Session: stored in the WebView's private localStorage (`session.js`). If refresh fails only because the phone is offline, the stored session is kept and the app opens in offline mode.
+- Email confirmation and password reset use one-time codes typed into the app (edit the email templates, see `supabase/SETUP.md`). In-app deep links come in Stage 10.
+- Until `config.js` is filled in, auth screens show a notice and a "Preview app without account" button (preview mode, nothing stored).
+- Planned hardening: Content Security Policy and release signing in Stage 10.

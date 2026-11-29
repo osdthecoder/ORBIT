@@ -1,0 +1,54 @@
+/* Full-screen gate: splash, onboarding, sign in. All colours come from tokens.css. */
+.gate {
+  position: fixed; inset: 0; z-index: 10;
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  padding: calc(var(--space-5) + env(safe-area-inset-top, 0px)) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+}
+.gate > * { width: 100%; max-width: 420px; margin: auto; }
+
+/* Logo */
+.logo .ring-outer { stroke: var(--border-strong); }
+.logo .ring-inner { stroke: var(--text); }
+.logo .dot { fill: var(--accent); }
+.logo .orbit { transform-origin: 32px 32px; animation: spin 9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Splash */
+.splash { text-align: center; animation: fade-in 0.6s var(--ease); }
+.splash h1 { margin-top: var(--space-5); letter-spacing: 0.12em; }
+.build { margin-top: var(--space-6); font-size: 0.75rem; color: var(--muted); }
+
+/* Onboarding */
+.onb { text-align: center; }
+.onb .skip { display: block; margin-left: auto; }
+.onb-art { margin: var(--space-6) 0; }
+.onb p { margin-top: var(--space-3); }
+.dots { display: flex; justify-content: center; gap: 8px; margin: var(--space-5) 0 0; }
+.dots span { width: 8px; height: 8px; border-radius: 999px; background: var(--border-strong); transition: width 0.2s var(--ease), background 0.2s var(--ease); }
+.dots .on { width: 24px; background: var(--accent); }
+
+/* Auth */
+.auth-head { text-align: center; margin-bottom: var(--space-5); }
+.auth-head h1 { margin-top: var(--space-3); }
+.auth-head p { margin-top: var(--space-1); }
+.field { display: block; margin-top: var(--space-4); }
+.field > span { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: var(--space-1); }
+.pw { position: relative; }
+.pw .input { padding-right: 64px; }
+.pw .link { position: absolute; right: var(--space-2); bottom: var(--space-3); }
+.btn-block { display: block; width: 100%; margin-top: var(--space-5); }
+.btn:disabled { opacity: 0.6; }
+.auth-foot { text-align: center; margin-top: var(--space-4); color: var(--muted); font-size: 0.9rem; }
+
+.link {
+  background: none; border: 0; color: var(--text);
+  font: inherit; font-size: 0.9rem; padding: var(--space-1);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+
+.msg { margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-s); font-size: 0.9rem; color: var(--text); border: 1px solid var(--border-strong); }
+.msg-error { border-color: var(--accent); background: var(--accent-soft); }
+.msg-info { background: var(--surface-2); }
+.notice { margin-bottom: var(--space-3); padding: var(--space-3); border-radius: var(--radius-s); background: var(--surface-2); border: 1px solid var(--border-strong); font-size: 0.9rem; }
