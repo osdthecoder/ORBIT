@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <title>OBSYRA ORBIT</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <main id="app">
+    <section class="screen" id="screen-home" hidden>
+      <header class="screen-header">
+        <p class="eyebrow">OBSYRA ORBIT</p>
+        <h1>Your Life. In Order.</h1>
+      </header>
+      <div class="card">
+        <h2>Design system preview</h2>
+        <p class="muted">Buttons, chips and sync states used across the app.</p>
+        <div class="row">
+          <button class="btn btn-primary">Primary</button>
+          <button class="btn btn-ghost">Secondary</button>
+        </div>
+        <div class="row">
+          <span class="chip">Work</span>
+          <span class="chip">Study</span>
+          <span class="chip">Personal</span>
+        </div>
+        <div class="row">
+          <span class="sync sync-synced">Synced</span>
+          <span class="sync sync-pending">Pending</span>
+          <span class="sync sync-failed">Failed</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-tasks" hidden>
+      <header class="screen-header"><h1>Tasks</h1></header>
+      <div class="card"><p class="muted">Coming in Stage 4.</p></div>
+    </section>
+
+    <section class="screen" id="screen-planner" hidden>
+      <header class="screen-header"><h1>Planner</h1></header>
+      <div class="card"><p class="muted">Coming in Stage 6.</p></div>
+    </section>
+
+    <section class="screen" id="screen-track" hidden>
+      <header class="screen-header"><h1>Track</h1></header>
+      <div class="card"><p class="muted">Coming in Stage 7.</p></div>
+    </section>
+
+    <section class="screen" id="screen-profile" hidden>
+      <header class="screen-header"><h1>Profile</h1></header>
+      <div class="card"><p class="muted">Coming in Stage 2 and Stage 9.</p></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <button data-nav="home">Home</button>
+    <button data-nav="tasks">Tasks</button>
+    <button data-nav="planner">Planner</button>
+    <button data-nav="track">Track</button>
+    <button data-nav="profile">Profile</button>
+  </nav>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
