@@ -11,3 +11,6 @@ Menu names in the Supabase dashboard change from time to time; look for the clos
 7. Leave **Site URL** at its default for now.
 
 Never commit passwords, service_role keys or database credentials.
+
+## Stage 3A: create the tables
+SQL Editor > New query > paste `supabase/schema.sql` > Run. Safe to run again.

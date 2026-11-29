@@ -1,0 +1,26 @@
+.row-between { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.row-between h1 { margin-top: var(--space-1); }
+.stack > * + * { margin-top: var(--space-3); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
+button.chip { font: inherit; font-size: 0.8rem; }
+select.input, textarea.input { appearance: none; }
+textarea.input { min-height: 160px; resize: vertical; }
+.empty { text-align: center; padding: var(--space-6) var(--space-4); color: var(--muted); }
+.empty strong { display: block; color: var(--text); margin-bottom: var(--space-1); }
+.item { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--border); }
+.item:first-child { border-top: 0; }
+.item .grow { flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: var(--text); font: inherit; }
+.item .t { font-weight: 600; overflow-wrap: anywhere; }
+.item .m { font-size: 0.8rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.done .t { text-decoration: line-through; color: var(--muted); }
+.check { width: 24px; height: 24px; flex: none; border-radius: 8px; border: 2px solid var(--border-strong); background: none; color: var(--on-accent); font-size: 0.8rem; line-height: 1; }
+.check.on { background: var(--accent); border-color: var(--accent); }
+.chip.overdue { border-color: var(--accent); background: var(--accent-soft); }
+.pin { color: var(--text); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.fab { position: fixed; right: var(--space-4); bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-4)); width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); font-size: 1.8rem; box-shadow: 0 6px 18px rgba(13, 19, 25, 0.5); z-index: 5; }
+.fab:active { background: var(--accent-hover); }
+.dialog { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: var(--space-5); background: rgba(13, 19, 25, 0.8); }
+.dialog-box { width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-m); padding: var(--space-5); }
+.dialog-box .row { justify-content: flex-end; }
+.saved { font-size: 0.8rem; color: var(--muted); }
+.quick { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }

@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 2** (builds on Stage 1): project architecture, design system (official magenta/slate/navy/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 3A** (builds on Stages 1 and 2): project architecture, design system (official magenta/slate/navy/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, refined ORBIT animation, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -28,11 +28,16 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 5. Download `orbit-debug-apk`, **delete any older app-debug.apk files from Downloads**, and **uninstall the old ORBIT app once** (this build uses a fixed debug key, so later builds install over each other). Then install.
 6. Open the app, then Profile. The About card shows `Build <id>`. The splash shows the same id. A new id after each build proves you are running the new APK.
 
-## Testing Stage 2
-- Splash (navy, ivory text, magenta orbiting dot), then 3 onboarding slides (first launch only), then sign in.
-- Without Supabase set up: a notice and "Preview app without account" appear. Tap it to enter the app. Profile shows "Preview mode". Sign out returns to sign in.
-- With Supabase set up (`supabase/SETUP.md`): register, enter the emailed code (or sign in directly if Confirm email is off), reach Home, close and reopen the app (you should stay signed in), sign out, sign in again, and try Forgot password.
-- Turn on airplane mode and try to sign in: you should see a clear "No internet connection" message.
+## Before testing Stage 3A (one-time Supabase step)
+Open Supabase > SQL Editor > New query, paste the whole of `supabase/schema.sql`, tap Run. It creates the `notes` and `tasks` tables with owner-only Row Level Security. Without it the app still works offline, but sync shows **Failed**.
+
+## Testing Stage 3A
+- Animation: splash shows the centre rings still while the magenta dot orbits with a short trail.
+- Home > Notes: add a note (it autosaves), pin it, tag it, search, change category, delete (confirmation appears).
+- Tasks tab: add a task, set priority/category/due date, tap it to add steps, tick steps, tick the task, try the filters, delete (confirmation appears).
+- Offline: turn on airplane mode, add and edit items (badge shows Pending), turn it off. Within about a minute the badge shows Synced. Check the rows in Supabase > Table Editor.
+- Two phones or reinstall: sign in again and your notes and tasks should come back.
+- Sign out: if changes are unsynced you are warned. Local data is cleared on sign out so the next person cannot see it.
 
 ## What you should see
 Midnight Navy everywhere with "Your Life. In Order." on Home, a Slate Blue preview card with a magenta primary button, input, progress bar and sync badges, and five bottom tabs (Home, Tasks, Planner, Track, Profile). The active tab has a magenta bar on top and an ivory label.

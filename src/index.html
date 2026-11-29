@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/modules.css">
 </head>
 <body>
   <div id="gate" class="gate" aria-live="polite"></div>
@@ -20,6 +21,10 @@
         <p class="eyebrow">OBSYRA ORBIT</p>
         <h1>Your Life. In Order.</h1>
       </header>
+      <div class="card">
+        <div class="row-between"><h2>Quick access</h2><span class="sync sync-pending" id="home-sync">Local only</span></div>
+        <div class="quick"><button class="btn btn-ghost" data-go="notes">Notes</button><button class="btn btn-ghost" data-go="tasks">Tasks</button></div>
+      </div>
       <div class="card">
         <h2>Design system preview</h2>
         <p class="muted">Buttons, chips and sync states used across the app.</p>
@@ -46,10 +51,9 @@
       </div>
     </section>
 
-    <section class="screen" id="screen-tasks" hidden>
-      <header class="screen-header"><h1>Tasks</h1></header>
-      <div class="card"><p class="muted">Coming in Stage 4.</p></div>
-    </section>
+    <section class="screen" id="screen-tasks" hidden></section>
+
+    <section class="screen" id="screen-notes" hidden></section>
 
     <section class="screen" id="screen-planner" hidden>
       <header class="screen-header"><h1>Planner</h1></header>

@@ -20,3 +20,11 @@
 - Email confirmation and password reset use one-time codes typed into the app (edit the email templates, see `supabase/SETUP.md`). In-app deep links come in Stage 10.
 - Until `config.js` is filled in, auth screens show a notice and a "Preview app without account" button (preview mode, nothing stored).
 - Planned hardening: Content Security Policy and release signing in Stage 10.
+
+## Stage 3A (data layer, notes, tasks)
+- `core/idb.js` IndexedDB (stores: notes, tasks, outbox). `core/repo.js` generic repository: UUID ids, soft delete (`deleted_at`), every write also queues one outbox entry per record, so repeated offline edits collapse.
+- `core/sync.js` pushes the outbox with an upsert on `id` (retries cannot duplicate), then pulls changes newer than the last pull. Pending local edits are never overwritten by a pull. Status: Synced, Pending, Failed (or Local only without an account). Retries use backoff, plus on reconnect and every 60 seconds.
+- Conflicts: last write wins by `updated_at`.
+- `supabase/schema.sql` defines tables with owner-only RLS. Features: `features/notes`, `features/tasks`.
+- Sign out clears local data after warning about unsynced changes.
+- Still to come: planner, goals, habits, trackers (Stage 3B/3C).

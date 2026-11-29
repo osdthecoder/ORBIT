@@ -1,4 +1,6 @@
-const SCREENS = ['home', 'tasks', 'planner', 'track', 'profile'];
+const SCREENS = ['home', 'tasks', 'planner', 'track', 'profile', 'notes'];
+let showFn = () => {};
+export const go = (name) => showFn(name);
 
 export function initRouter() {
   const buttons = document.querySelectorAll('[data-nav]');
@@ -16,6 +18,7 @@ export function initRouter() {
     history.replaceState(null, '', '#' + name);
   }
 
+  showFn = show;
   buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.nav)));
   show(location.hash.slice(1) || 'home');
 }
