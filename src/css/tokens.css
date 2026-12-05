@@ -1,28 +1,38 @@
 /* OBSYRA ORBIT official palette. Change colours here only. */
 :root {
   /* Official palette */
-  --magenta: #C5155D;   /* Deep Magenta: accent */
-  --slate: #243447;     /* Slate Blue: surfaces */
-  --navy: #141D26;      /* Midnight Navy: background */
-  --ivory: #E2E2D2;     /* Warm Ivory: text */
+  --navy: #0D1B2A;    /* Deep Navy: app background */
+  --slate: #1B263B;   /* Dark Slate: cards, panels, navigation */
+  --steel: #415A77;   /* Steel Blue: secondary elements, selected surfaces, primary buttons */
+  --sage: #778D7A;    /* Muted Sage: progress, habits, positive states */
+  --sand: #D4C4A8;    /* Warm Sand: subtle borders, highlights, attention */
+  --ivory: #F4F1DE;   /* Soft Ivory: text and icons */
+
+  /* Same colours as channels, for translucent layers (glows, trails) */
+  --navy-rgb: 13 27 42;
+  --steel-rgb: 65 90 119;
+  --sage-rgb: 119 141 122;
+  --sand-rgb: 212 196 168;
+  --ivory-rgb: 244 241 222;
 
   /* Roles */
   --bg: var(--navy);
   --surface: var(--slate);
   --text: var(--ivory);
-  --accent: var(--magenta);
-  --on-accent: var(--ivory);
+  --primary: var(--steel);
+  --on-primary: var(--ivory);
+  --positive: var(--sage);
+  --on-positive: var(--navy);
+  --warn: var(--sand);
 
-  /* Tints derived from the palette (mixes of the four colours above) */
-  --surface-2: #2F3E4F;        /* slate + 6% ivory */
-  --border: #3F4C5A;           /* slate + 14% ivory */
-  --border-strong: #525E68;    /* slate + 24% ivory */
-  --muted: #A0A5A1;            /* ivory + 35% slate, 6.8:1 on navy, 5.1:1 on slate */
-  --bg-deep: #0D1319;          /* navy darkened, for shadows */
-  --accent-hover: #AD1252;     /* magenta darkened 12% */
-  --accent-soft: #341C30;      /* magenta 18% on navy, for selected backgrounds */
-
-  --shadow-card: 0 1px 0 rgba(226, 226, 210, 0.04) inset, 0 6px 18px rgba(13, 19, 25, 0.45);
+  /* Tints mixed from the palette */
+  --surface-2: #283850;       /* slate + 35% steel: raised surface */
+  --border: #3C424F;          /* slate + 18% sand: subtle border */
+  --border-strong: #56595E;   /* slate + 32% sand */
+  --muted: #B3B4AD;           /* ivory + 30% slate: 8.3:1 on navy, 7.2:1 on slate */
+  --primary-hover: #374D68;   /* steel darkened */
+  --primary-soft: #24374D;    /* navy + 45% steel: selected backgrounds */
+  --shadow: 0 4px 14px rgba(13, 27, 42, 0.45);
 
   --space-1: 4px;
   --space-2: 8px;

@@ -7,16 +7,23 @@ import { bindBadges } from '../../ui/sync-badge.js';
 const CATS = ['Work', 'Study', 'Personal'];
 const PRI = ['low', 'medium', 'high'];
 const tasks = repo('tasks');
-let root, items = [], status = 'pending', cat = 'All', pri = 'any', openId = null, adding = false;
+const goalRepo = repo('goals');
+let root, items = [], goals = [], status = 'pending', cat = 'All', pri = 'any', openId = null, adding = false;
 
 export async function mountTasks(el) {
   root = el;
   onStatus((s) => { if (s === 'synced') refresh(); });
+  document.addEventListener('orbit:data', (e) => { if (['goals', 'events', 'tasks'].includes(e.detail)) refresh(); });
   document.addEventListener('orbit:reset', () => { openId = null; adding = false; refresh(); });
   await refresh();
 }
 
-async function refresh() { items = await tasks.list(); render(); }
+async function refresh() {
+  [items, goals] = await Promise.all([tasks.list(), goalRepo.list()]);
+  goals = goals.filter((g) => g.status === 'active');
+  render();
+}
+const goalOpts = (cur) => `<option value="">No goal</option>${goals.map((g) => `<option value="${g.id}" ${g.id === cur ? 'selected' : ''}>${esc(g.title)}</option>`).join('')}`;
 
 const label = (p) => p[0].toUpperCase() + p.slice(1);
 const opts = (list, cur) => list.map((o) => `<option value="${o}" ${o === cur ? 'selected' : ''}>${label(o)}</option>`).join('');
@@ -32,11 +39,12 @@ function row(t) {
   const subs = t.subtasks || [];
   const overdue = !t.done && t.due_date && t.due_date < today();
   let html = `<div class="item ${t.done ? 'done' : ''}"><button class="check ${t.done ? 'on' : ''}" data-done="${t.id}" aria-label="Mark ${t.done ? 'not done' : 'done'}">${t.done ? '\u2713' : ''}</button>` +
-    `<button class="grow" data-open="${t.id}"><div class="t">${esc(t.title)}</div><div class="m">${label(t.priority)} \u00b7 ${esc(t.category)}${t.due_date ? ' \u00b7 ' + (overdue ? 'Overdue ' : 'Due ') + esc(t.due_date) : ''}${subs.length ? ` \u00b7 ${subs.filter((s) => s.done).length}/${subs.length} steps` : ''}</div></button></div>`;
+    `<button class="grow" data-open="${t.id}"><div class="t">${esc(t.title)}</div><div class="m">${label(t.priority)} \u00b7 ${esc(t.category)}${t.due_date ? ' \u00b7 ' + (overdue ? 'Overdue ' : 'Due ') + esc(t.due_date) : ''}${subs.length ? ` \u00b7 ${subs.filter((s) => s.done).length}/${subs.length} steps` : ''}${goalName(t) ? ' \u00b7 ' + esc(goalName(t)) : ''}</div></button></div>`;
   if (openId === t.id) {
     html += `<div class="stack" data-edit="${t.id}"><input class="input" data-f="title" maxlength="140" value="${esc(t.title)}" aria-label="Task title">` +
       `<div class="row"><select class="input" data-f="priority" aria-label="Priority">${opts(PRI, t.priority)}</select><select class="input" data-f="category" aria-label="Category">${opts(CATS, t.category)}</select></div>` +
       `<input class="input" type="date" data-f="due_date" value="${esc(t.due_date || '')}" aria-label="Due date">` +
+      `<select class="input" data-f="goal_id" aria-label="Goal">${goalOpts(t.goal_id)}</select>` +
       subs.map((s) => `<div class="item ${s.done ? 'done' : ''}"><button class="check ${s.done ? 'on' : ''}" data-sdone="${s.id}" aria-label="Toggle step">${s.done ? '\u2713' : ''}</button><div class="grow t">${esc(s.title)}</div><button class="link" data-sdel="${s.id}">Remove</button></div>`).join('') +
       '<div class="row"><input class="input" data-sub maxlength="120" placeholder="Add a step" aria-label="New step"><button class="btn btn-ghost" data-sadd>Add</button></div>' +
       '<div class="row"><button class="btn btn-ghost" data-del>Delete task</button></div></div>';
@@ -51,13 +59,14 @@ function render() {
     `<div class="chips">${chip('status', 'pending', status, 'Pending')}${chip('status', 'done', status, 'Done')}${chip('status', 'all', status, 'All')}</div>` +
     `<div class="chips">${['All', ...CATS].map((c) => chip('cat', c, cat, c)).join('')}</div>` +
     `<div class="chips">${['any', ...PRI].map((p) => chip('pri', p, pri, p === 'any' ? 'Any priority' : label(p))).join('')}</div>` +
-    (adding ? `<div class="card stack" data-add><input class="input" data-n="title" maxlength="140" placeholder="What needs doing?" aria-label="New task"><div class="row"><select class="input" data-n="priority" aria-label="Priority">${opts(PRI, 'medium')}</select><select class="input" data-n="category" aria-label="Category">${opts(CATS, 'Personal')}</select></div><input class="input" type="date" data-n="due_date" aria-label="Due date"><div class="row"><button class="btn btn-primary" data-create>Add task</button><button class="btn btn-ghost" data-cancel>Cancel</button></div></div>` : '') +
+    (adding ? `<div class="card stack" data-add><input class="input" data-n="title" maxlength="140" placeholder="What needs doing?" aria-label="New task"><div class="row"><select class="input" data-n="priority" aria-label="Priority">${opts(PRI, 'medium')}</select><select class="input" data-n="category" aria-label="Category">${opts(CATS, 'Personal')}</select></div><input class="input" type="date" data-n="due_date" aria-label="Due date"><select class="input" data-n="goal_id" aria-label="Goal">${goalOpts(null)}</select><div class="row"><button class="btn btn-primary" data-create>Add task</button><button class="btn btn-ghost" data-cancel>Cancel</button></div></div>` : '') +
     (list.length ? `<div class="card">${list.map(row).join('')}</div>`
       : `<div class="empty"><strong>${items.length ? 'Nothing here' : 'No tasks yet'}</strong>${items.length ? 'Change the filters to see more.' : 'Tap + to add your first task.'}</div>`) +
     '<button class="fab" data-new aria-label="New task">+</button>';
   bind();
 }
 
+const goalName = (t) => goals.find((g) => g.id === t.goal_id)?.title;
 const find = (id) => items.find((t) => t.id === id);
 
 function bind() {
@@ -71,7 +80,7 @@ function bind() {
   if (create) create.onclick = async () => {
     const v = (k) => $(`[data-n=${k}]`, root).value;
     if (!v('title').trim()) return $('[data-n=title]', root).focus();
-    await tasks.save({ title: v('title').trim(), priority: v('priority'), category: v('category'), due_date: v('due_date') || null, done: false, subtasks: [] });
+    await tasks.save({ title: v('title').trim(), priority: v('priority'), category: v('category'), due_date: v('due_date') || null, goal_id: v('goal_id') || null, done: false, subtasks: [] });
     adding = false; await refresh();
   };
   root.querySelectorAll('[data-open]').forEach((b) => { b.onclick = () => { openId = openId === b.dataset.open ? null : b.dataset.open; render(); }; });

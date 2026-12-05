@@ -10,6 +10,7 @@ export function repo(table) {
   async function write(rec) {
     await db().put(table, rec);
     await db().put('outbox', { id: table + ':' + rec.id, table, record_id: rec.id, payload: rec, ts: Date.now(), attempts: 0 });
+    if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('orbit:data', { detail: table }));
     syncNow();
   }
   return {

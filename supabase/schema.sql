@@ -1,5 +1,8 @@
--- ORBIT Stage 3 schema. Run once in Supabase: SQL Editor > New query > paste > Run.
--- Every table: owner-only Row Level Security. No access for the anon role.
+-- ORBIT database schema (Stage 3C: adds habits). Run in Supabase: SQL Editor > New query > paste > Run.
+-- Safe to run again: it only adds what is missing and refreshes the security policies.
+-- Every table has owner-only Row Level Security and no access for the anon role.
+-- No foreign keys between tables on purpose: the app syncs offline changes in any order,
+-- and a foreign key would reject a child record that arrives before its parent.
 
 create table if not exists public.notes (
   id uuid primary key,
@@ -27,14 +30,91 @@ create table if not exists public.tasks (
   updated_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+-- Stage 3B: tasks can belong to a goal
+alter table public.tasks add column if not exists goal_id uuid;
 
-create index if not exists notes_user_updated on public.notes (user_id, updated_at);
-create index if not exists tasks_user_updated on public.tasks (user_id, updated_at);
+create table if not exists public.events (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title text not null default '',
+  description text not null default '',
+  category text not null default 'Personal',
+  start_date date not null,
+  start_time text,
+  end_date date,
+  end_time text,
+  task_id uuid,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
+create table if not exists public.goals (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title text not null default '',
+  description text not null default '',
+  start_date date,
+  target_date date,
+  status text not null default 'active' check (status in ('active','completed','archived')),
+  progress_mode text not null default 'milestones' check (progress_mode in ('milestones','manual')),
+  manual_progress integer not null default 0 check (manual_progress between 0 and 100),
+  progress_snapshot integer check (progress_snapshot between 0 and 100),
+  completed_at timestamptz,
+  archived_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
+create table if not exists public.milestones (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  goal_id uuid not null,
+  title text not null default '',
+  done boolean not null default false,
+  position integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
+create table if not exists public.habits (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title text not null default '',
+  identity text not null default '',
+  cue text not null default '',
+  place_time text not null default '',
+  tiny_version text not null default '',
+  reward text not null default '',
+  days integer[] not null default '{0,1,2,3,4,5,6}',
+  start_date date not null,
+  target_days integer not null default 21 check (target_days in (21, 66)),
+  status text not null default 'active' check (status in ('active','archived')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
+-- One row per habit per day. The app derives the id from habit + date so a day is never stored twice.
+create table if not exists public.habit_logs (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  habit_id uuid not null,
+  date date not null,
+  done boolean not null default true,
+  tiny boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
 
 do $$
 declare t text;
 begin
-  foreach t in array array['notes','tasks'] loop
+  foreach t in array array['notes','tasks','events','goals','milestones','habits','habit_logs'] loop
+    execute format('create index if not exists %I on public.%I (user_id, updated_at)', t || '_user_updated', t);
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon', t);
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
@@ -48,3 +128,6 @@ begin
     execute format('create policy %I on public.%I for delete to authenticated using (user_id = auth.uid())', t || '_delete_own', t);
   end loop;
 end $$;
+
+-- Check afterwards (optional): every row below should show rowsecurity = true
+-- select tablename, rowsecurity from pg_tables where schemaname = 'public' and tablename in ('notes','tasks','events','goals','milestones','habits','habit_logs');

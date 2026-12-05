@@ -2,7 +2,6 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-m);
-  box-shadow: var(--shadow-card);
   padding: var(--space-4);
   margin-bottom: var(--space-4);
 }
@@ -20,10 +19,10 @@
   transition: transform 0.15s var(--ease), background 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 .btn:active { transform: scale(0.97); }
-.btn-primary { background: var(--accent); color: var(--on-accent); }
-.btn-primary:active { background: var(--accent-hover); }
+.btn-primary { background: var(--primary); color: var(--on-primary); border-color: var(--sand); }
+.btn-primary:active { background: var(--primary-hover); }
 .btn-ghost { background: var(--surface-2); border-color: var(--border-strong); }
-.btn-ghost:active { border-color: var(--accent); }
+.btn-ghost:active { border-color: var(--sand); }
 
 /* Inputs */
 .input {
@@ -37,7 +36,7 @@
   transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
 }
 .input::placeholder { color: var(--muted); }
-.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.input:focus { outline: none; border-color: var(--sand); box-shadow: 0 0 0 3px var(--primary-soft); }
 
 /* Chips */
 .chip {
@@ -48,14 +47,14 @@
   font-size: 0.8rem;
   color: var(--text);
 }
-.chip.is-selected { background: var(--accent-soft); border-color: var(--accent); }
+.chip.is-selected { background: var(--primary); border-color: var(--sand); }
 
 /* Progress */
 .progress { height: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
-.progress > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s var(--ease); }
+.progress > span { display: block; height: 100%; background: var(--positive); border-radius: 999px; transition: width 0.3s var(--ease); }
 
 /* Sync badges. Palette only, so state is also shown by shape:
-   Synced = solid dot, Pending = hollow ring, Failed = magenta border with a bar. */
+   Synced = solid sage dot, Pending = hollow ring, Failed = sand border with a bar. */
 .sync {
   display: inline-flex;
   align-items: center;
@@ -68,8 +67,8 @@
   background: var(--surface-2);
 }
 .sync::before { content: ""; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; }
-.sync-synced::before { background: var(--text); }
+.sync-synced::before { background: var(--positive); }
 .sync-pending { color: var(--muted); }
 .sync-pending::before { border: 2px solid var(--muted); }
-.sync-failed { border-color: var(--accent); background: var(--accent-soft); }
-.sync-failed::before { background: var(--accent); border-radius: 2px; width: 10px; height: 4px; }
+.sync-failed { border-color: var(--sand); background: var(--primary-soft); }
+.sync-failed::before { background: var(--sand); border-radius: 2px; width: 10px; height: 4px; }

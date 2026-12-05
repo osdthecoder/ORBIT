@@ -1,4 +1,4 @@
-const SCREENS = ['home', 'tasks', 'planner', 'track', 'profile', 'notes'];
+const SCREENS = ['home', 'tasks', 'planner', 'track', 'profile', 'notes', 'goals'];
 let showFn = () => {};
 export const go = (name) => showFn(name);
 

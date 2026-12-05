@@ -23,7 +23,7 @@ h1 { font-size: 1.6rem; font-weight: 650; letter-spacing: -0.01em; }
 h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: var(--space-2); }
 .muted { color: var(--muted); }
 
-/* Small label with a magenta marker. Text stays ivory-muted for contrast. */
+/* Small label with a sand marker. Text stays muted ivory for contrast. */
 .eyebrow {
   display: flex;
   align-items: center;
@@ -33,7 +33,7 @@ h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: var(--space-2); }
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
-.eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--accent); border-radius: 2px; }
+.eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--sand); border-radius: 2px; }
 
 .screen { animation: fade-in 0.25s var(--ease); }
 .screen[hidden] { display: none; }
@@ -52,7 +52,6 @@ h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: var(--space-2); }
   display: flex;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  box-shadow: 0 -6px 18px rgba(13, 19, 25, 0.4);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -68,15 +67,15 @@ h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: var(--space-2); }
   transition: color 0.2s var(--ease), background 0.2s var(--ease);
 }
 
-/* Active tab: ivory label, magenta indicator bar and soft magenta tint. */
-.bottom-nav button.is-active { color: var(--text); font-weight: 650; background: var(--accent-soft); }
+/* Active tab: ivory label, sand indicator bar and soft steel tint. */
+.bottom-nav button.is-active { color: var(--text); font-weight: 650; background: var(--primary-soft); }
 .bottom-nav button::after {
   content: "";
   position: absolute;
   top: 0; left: 28%; right: 28%;
   height: 3px;
   border-radius: 0 0 3px 3px;
-  background: var(--accent);
+  background: var(--sand);
   transform: scaleX(0);
   transition: transform 0.2s var(--ease);
 }
@@ -85,3 +84,18 @@ h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: var(--space-2); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Navigation icons and touch feedback */
+.bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.7rem; }
+.bottom-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s var(--ease); }
+.bottom-nav button.is-active svg { transform: translateY(-1px) scale(1.08); }
+.bottom-nav button:active svg { transform: scale(0.9); }
+.btn, .chip, .cell, .fab, .item .grow, .hcheck, .wd { transition: transform 0.15s var(--ease), background 0.15s var(--ease), border-color 0.15s var(--ease); }
+.chip:active, .cell:active, .item .grow:active, .wd:active { transform: scale(0.96); }
+
+/* Home and Profile: cards rise in one after another (transform and opacity only) */
+#screen-home > *, #screen-profile > * { animation: rise 0.5s var(--ease) both; }
+#screen-home > :nth-child(2), #screen-profile > :nth-child(2) { animation-delay: 0.06s; }
+#screen-home > :nth-child(3), #screen-profile > :nth-child(3) { animation-delay: 0.12s; }
+#screen-home > :nth-child(4) { animation-delay: 0.18s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

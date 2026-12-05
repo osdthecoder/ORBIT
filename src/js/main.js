@@ -1,6 +1,11 @@
 import { initRouter, go } from './core/router.js';
 import { clearLocal } from './core/idb.js';
-import { startSync, syncNow, pendingCount } from './core/sync.js';
+import { startSync, syncNow, pendingCount, TABLES } from './core/sync.js';
+import { orbital, pauseWhenHidden } from './ui/orbital.js';
+import { mountPlanner } from './features/planner/planner.js';
+import { mountGoals } from './features/goals/goals.js';
+import { mountHabits } from './features/habits/habits.js';
+import { mountToday } from './features/home/today.js';
 import { mountNotes } from './features/notes/notes.js';
 import { mountTasks } from './features/tasks/tasks.js';
 import { confirmDialog } from './ui/confirm.js';
@@ -14,6 +19,7 @@ import { runAuth } from './features/auth/auth-ui.js';
 import * as session from './features/auth/session.js';
 
 let routerStarted = false;
+pauseWhenHidden();
 
 function enterApp(sess, offline) {
   $('#gate').hidden = true;
@@ -25,6 +31,11 @@ function enterApp(sess, offline) {
     routerStarted = true;
     mountNotes($('#screen-notes'));
     mountTasks($('#screen-tasks'));
+    mountPlanner($('#screen-planner'));
+    mountGoals($('#screen-goals'));
+    mountHabits($('#screen-track'));
+    mountToday($('#home-today'));
+    $('#home-orbital').innerHTML = orbital(72, 'mini');
     $('#shell').querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
     const hs = $('#home-sync'); hs.setAttribute('data-sync', ''); bindBadges($('#shell'));
     startSync();
@@ -46,14 +57,14 @@ async function boot() {
   enterApp(sess, state === 'offline');
 }
 
-$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 3';
+$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 3C';
 $('#btn-signout').onclick = async () => {
   await syncNow();
   if ((await pendingCount()) > 0 && !(await confirmDialog('Some changes have not synced yet. Signing out will discard them from this phone.', 'Sign out anyway'))) return;
   await session.signOut();
   await clearLocal();
   document.dispatchEvent(new Event('orbit:reset'));
-  localStorage.removeItem('orbit.pull.notes'); localStorage.removeItem('orbit.pull.tasks');
+  TABLES.forEach((t) => localStorage.removeItem('orbit.pull.' + t));
   $('#shell').hidden = true;
   boot();
 };

@@ -12,3 +12,16 @@ export function confirmDialog(text, okLabel = 'Delete') {
     d.querySelector('[data-no]').focus();
   });
 }
+
+export function notice(title, text, label = 'Nice') {
+  return new Promise((resolve) => {
+    const d = document.createElement('div');
+    d.className = 'dialog';
+    d.innerHTML = '<div class="dialog-box celebrate" role="alertdialog"><h2></h2><p></p><div class="row"><button class="btn btn-primary" data-ok></button></div></div>';
+    d.querySelector('h2').textContent = title;
+    d.querySelector('p').textContent = text;
+    d.querySelector('[data-ok]').textContent = label;
+    d.querySelector('[data-ok]').onclick = () => { d.remove(); resolve(); };
+    document.body.append(d);
+  });
+}

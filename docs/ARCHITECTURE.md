@@ -28,3 +28,17 @@
 - `supabase/schema.sql` defines tables with owner-only RLS. Features: `features/notes`, `features/tasks`.
 - Sign out clears local data after warning about unsynced changes.
 - Still to come: planner, goals, habits, trackers (Stage 3B/3C).
+
+## Stage 3B (planner, goals, palette, orbital animation)
+- Same data layer: `events`, `goals`, `milestones` are new tables in `core/idb.js` (IndexedDB version 2 adds stores and keeps existing data) and `core/sync.js` (`TABLES`). Writes dispatch an `orbit:data` event so Tasks, Planner and Goals update each other immediately.
+- Tasks gain `goal_id`; events gain `task_id`; milestones carry `goal_id`. No database foreign keys (offline changes arrive in any order); the app treats a missing parent as unlinked.
+- `core/dates.js` (calendar-date helpers), `features/planner/logic.js` and `features/goals/logic.js` are pure functions with no DOM, so they are unit-tested.
+- Goal progress = milestones and linked tasks done / total, or a manual percent. Completed and archived goals store `progress_snapshot` so history is kept.
+- `ui/orbital.js` + `css/orbit.css`: Living Orbital System (see `docs/DESIGN.md`).
+
+## Stage 3C (habits, polish)
+- New tables `habits` and `habit_logs` (IndexedDB version 3, `TABLES` in `core/sync.js`). One log per habit per day: its id is derived from habit id + date (`features/habits/ids.js`), so the same day can never be saved twice, even from two phones.
+- `features/habits/logic.js`: pure streak, completion, "never miss twice" and week-strip rules. A missed day never resets total progress. Rest days are skipped in streaks.
+- 21 days is the first milestone; 66 days is offered as the "automatic" goal, based on a 2009 study (average 66 days, range 18 to 254).
+- `features/habits/tips.js`: short ideas inspired by Atomic Habits (own wording). `features/home/today.js`: Home summary card.
+- Polish: nav icons, touch feedback, staggered entrance on Home and Profile, completion pop. Only transform and opacity animate (plus one small progress ring).
