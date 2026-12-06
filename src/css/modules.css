@@ -120,3 +120,22 @@ button.tile:active { transform: scale(0.95); }
 .acct { display: flex; align-items: center; gap: var(--space-4); }
 .acct h2 { margin: 0; }
 .avatar { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--primary); border: 1px solid var(--sand); font-size: 1.3rem; font-weight: 700; }
+
+/* Track tab switch, trackers, Home layout */
+.seg { display: flex; padding: 4px; margin: var(--space-4) 0 var(--space-2); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
+.seg button { flex: 1; padding: 10px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-weight: 600; transition: background 0.2s var(--ease), color 0.2s var(--ease); }
+.seg button.is-selected { background: var(--primary); color: var(--text); }
+.spark { display: flex; align-items: stretch; gap: 6px; height: 96px; margin: var(--space-3) 0; }
+.bcol { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; color: var(--muted); }
+.bar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.bar-track i { display: block; width: 100%; background: var(--positive); border-radius: 6px 6px 2px 2px; transform-origin: bottom; }
+.spark.first .bar-track i { animation: bar-in 0.6s var(--ease) both; }
+@keyframes bar-in { from { transform: scaleY(0); } }
+.trk .row { flex-wrap: nowrap; }
+.trk .row .input { flex: 1; }
+.day-in { width: 96px; text-align: right; padding: var(--space-2) var(--space-3); }
+.home-sections { display: flex; flex-direction: column; }
+.customize { display: block; margin: var(--space-5) auto var(--space-2); color: var(--muted); }
+.dialog-box h2 { margin-bottom: var(--space-3); }
+.dialog-box .item .chip { margin-left: var(--space-2); }
+.dialog-box .chip:disabled { opacity: 0.3; }

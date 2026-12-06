@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 3D** (includes everything from Stages 1, 2, 3A, 3B and 3C): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 3E** (includes everything from Stages 1, 2, 3A, 3B, 3C and 3D): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -28,10 +28,20 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 5. Download `orbit-debug-apk`, **delete any older app-debug.apk files from Downloads**, and **uninstall the old ORBIT app once** (this build uses a fixed debug key, so later builds install over each other). Then install.
 6. Open the app, then Profile. The About card shows `Build <id>`. The splash shows the same id. A new id after each build proves you are running the new APK.
 
-## Before testing Stage 3D (one-time Supabase step, required)
-Run `supabase/schema.sql` once in Supabase: SQL Editor > New query > paste the whole file > Run. This version replaces every earlier one (it creates notes, tasks, events, goals, milestones, habits, habit logs and motivations, with owner-only Row Level Security). It is safe to run again. The tables do NOT appear in the SQL Editor. After running, look in **Table Editor** in the Supabase menu. Until you run it, the app works on your phone but the sync badge shows Failed (nothing is lost; it retries and succeeds after the SQL has run).
+## Before testing Stage 3E (one-time Supabase step, required)
+Run `supabase/schema.sql` once in Supabase: SQL Editor > New query > paste the whole file > Run. This version replaces every earlier one (it creates notes, tasks, events, goals, milestones, habits, habit logs, motivations, trackers and tracker entries, all with owner-only Row Level Security). It is safe to run again, so run it even if you ran an older version: this one adds the two tracker tables. The tables appear in **Table Editor** (not the SQL Editor). Until you run it, the app works on your phone but the sync badge shows Failed (nothing is lost; it retries and succeeds after the SQL has run).
 
-## Testing Stage 3D on your phone
+## Testing Stage 3E on your phone
+**Trackers** (Track tab > Trackers)
+1. Tap + . Name it (for example "Study hours"), keep "A number", set a unit (hours) and a daily target (3). Create.
+2. On the card type an amount and tap Add. Add more: the day's total grows. A progress bar shows your target, and a 7-day chart and week / average / month numbers update.
+3. Create a "Yes or no" tracker (for example "Meditated"): tap the circle to tick today, tap again to untick. It shows your streak.
+4. Open a tracker: the last 14 days are listed. Fix a number or tick a missed day. Archive or delete (confirmation appears).
+5. Airplane mode: add amounts, then turn it off. The badge goes from Pending to Synced.
+
+**Customize Home** (Home > Customize Home at the bottom)
+Move sections up or down, hide any of them, or Reset. It is remembered on this phone.
+
 **Home** (completely redesigned): greeting with your name and today's date, the orbit emblem, a motivation card, a Today card (tap a tile to jump to Habits, Tasks or Planner), and six icon tiles: Tasks, Planner, Habits, Goals, Notes, Motivation. The old test card is gone.
 
 **Motivation** (Home > Motivation)

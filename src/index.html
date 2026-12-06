@@ -27,8 +27,10 @@
         </div>
         <div id="home-orbital"></div>
       </header>
-      <div id="home-hero"></div>
-      <div id="home-today"></div>
+      <div id="home-sections" class="home-sections">
+        <div data-sec="hero"><div id="home-hero"></div></div>
+        <div data-sec="today"><div id="home-today"></div></div>
+        <div data-sec="explore">
       <h2 class="section-title">Explore</h2>
       <div class="grid">
         <button class="tile-btn" data-go="tasks"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 12l2 2 4-4"/></svg></span><span>Tasks</span></button>
@@ -38,6 +40,9 @@
         <button class="tile-btn" data-go="notes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg></span><span>Notes</span></button>
         <button class="tile-btn" data-go="motivation"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span>Motivation</span></button>
       </div>
+        </div>
+      </div>
+      <button class="link customize" id="home-customize">Customize Home</button>
     </section>
 
     <section class="screen" id="screen-tasks" hidden></section>
@@ -50,7 +55,11 @@
 
     <section class="screen" id="screen-motivation" hidden></section>
 
-    <section class="screen" id="screen-track" hidden></section>
+    <section class="screen" id="screen-track" hidden>
+      <div class="seg"><button class="is-selected" data-seg="habits">Habits</button><button data-seg="trackers">Trackers</button></div>
+      <div id="pane-habits"></div>
+      <div id="pane-trackers" hidden></div>
+    </section>
 
     <section class="screen" id="screen-profile" hidden>
       <header class="screen-header"><h1>Profile</h1></header>

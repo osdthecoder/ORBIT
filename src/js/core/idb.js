@@ -1,11 +1,11 @@
 // IndexedDB wrapper. Stores: notes, tasks, outbox. A test backend can replace it via setBackend().
-const STORES = ['notes', 'tasks', 'events', 'goals', 'milestones', 'habits', 'habit_logs', 'motivations', 'outbox'];
+const STORES = ['notes', 'tasks', 'events', 'goals', 'milestones', 'habits', 'habit_logs', 'motivations', 'trackers', 'tracker_entries', 'outbox'];
 let backend = null;
 let dbp = null;
 
 function open() {
   return new Promise((resolve, reject) => {
-    const r = indexedDB.open('orbit', 4);
+    const r = indexedDB.open('orbit', 5);
     r.onupgradeneeded = () => {
       for (const s of STORES) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' });
     };

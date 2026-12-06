@@ -47,3 +47,14 @@
 - New table `motivations` (IndexedDB version 4). The photo is chosen on the phone, shrunk to a small JPEG (about 720 px, at most about 220 KB) and stored as text in the row, so it syncs through the same outbox, is protected by the same Row Level Security, and works offline. Only data URLs of our own JPEGs are ever put in an image tag (`features/motivation/logic.js`). Trade-off: photos live in the database, not in file storage, so keep to a few pictures on the free tier.
 - Home is built from `features/motivation/hero.js` (photo and words), `features/home/today.js` (tappable summary) and an icon grid. Goals show a linked motivation as "Your why".
 - The orbit animation files (`ui/orbital.js`, `css/orbit.css`) were not changed.
+
+## Stage 3E (trackers, Home customization)
+- New tables `trackers` and `tracker_entries` (IndexedDB version 5). Like habit logs, one entry per tracker per day: the id comes from `core/ids.js` (`dayId`, shared with habits), so a day is never stored twice. Adding to a day updates that day's total. If two phones add to the same day while offline, the later save wins that day's total (last write wins).
+- `features/trackers/logic.js` (pure): cleaning typed numbers, 7-day series, week / month totals, average, best day, streak, target percentage. Charts are plain CSS bars, no chart library.
+- Track tab now has two panes: Habits and Trackers.
+- `features/home/layout.js` (pure) and `customize.js`: Home section order and visibility, saved on the device (not synced between phones).
+- The orbit animation files were not changed.
+
+## Roadmap
+Done: Stages 1 to 3E (design system, sign-in, notes, tasks, planner, goals, habits, motivation, trackers, customizable Home).
+Next: reminders and notifications (standard first, then voice recordings, then scheduled voice playback), settings with data export and backup/restore, reports, release build, full testing.

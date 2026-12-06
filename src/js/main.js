@@ -9,6 +9,8 @@ import { mountToday } from './features/home/today.js';
 import { mountMotivation } from './features/motivation/motivation.js';
 import { mountHero } from './features/motivation/hero.js';
 import { startHaptics } from './ui/haptic.js';
+import { mountTrackers } from './features/trackers/trackers.js';
+import { applyLayout, openCustomize } from './features/home/customize.js';
 import { mountNotes } from './features/notes/notes.js';
 import { mountTasks } from './features/tasks/tasks.js';
 import { confirmDialog } from './ui/confirm.js';
@@ -42,7 +44,17 @@ function enterApp(sess, offline) {
     mountTasks($('#screen-tasks'));
     mountPlanner($('#screen-planner'));
     mountGoals($('#screen-goals'));
-    mountHabits($('#screen-track'));
+    mountHabits($('#pane-habits'));
+    mountTrackers($('#pane-trackers'));
+    $('#screen-track').querySelectorAll('[data-seg]').forEach((b) => {
+      b.onclick = () => {
+        $('#screen-track').querySelectorAll('[data-seg]').forEach((x) => x.classList.toggle('is-selected', x === b));
+        $('#pane-habits').hidden = b.dataset.seg !== 'habits';
+        $('#pane-trackers').hidden = b.dataset.seg !== 'trackers';
+      };
+    });
+    applyLayout($('#home-sections'));
+    $('#home-customize').onclick = () => openCustomize($('#home-sections'));
     mountToday($('#home-today'));
     mountMotivation($('#screen-motivation'));
     mountHero($('#home-hero'));
@@ -69,7 +81,7 @@ async function boot() {
   enterApp(sess, state === 'offline');
 }
 
-$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 3D';
+$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 3E';
 $('#btn-signout').onclick = async () => {
   await syncNow();
   if ((await pendingCount()) > 0 && !(await confirmDialog('Some changes have not synced yet. Signing out will discard them from this phone.', 'Sign out anyway'))) return;

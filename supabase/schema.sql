@@ -1,4 +1,4 @@
--- ORBIT database schema (Stage 3D: adds motivations). Run in Supabase: SQL Editor > New query > paste > Run.
+-- ORBIT database schema (Stage 3E: adds trackers). Run in Supabase: SQL Editor > New query > paste > Run.
 -- Safe to run again: it only adds what is missing and refreshes the security policies.
 -- Every table has owner-only Row Level Security and no access for the anon role.
 -- No foreign keys between tables on purpose: the app syncs offline changes in any order,
@@ -124,10 +124,35 @@ create table if not exists public.motivations (
   deleted_at timestamptz
 );
 
+create table if not exists public.trackers (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text not null default '',
+  kind text not null default 'number' check (kind in ('number','check')),
+  unit text not null default '',
+  target numeric check (target is null or target >= 0),
+  status text not null default 'active' check (status in ('active','archived')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
+-- One row per tracker per day. The app derives the id from tracker + date so a day is never stored twice.
+create table if not exists public.tracker_entries (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  tracker_id uuid not null,
+  date date not null,
+  value numeric not null default 0 check (value >= 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
 do $$
 declare t text;
 begin
-  foreach t in array array['notes','tasks','events','goals','milestones','habits','habit_logs','motivations'] loop
+  foreach t in array array['notes','tasks','events','goals','milestones','habits','habit_logs','motivations','trackers','tracker_entries'] loop
     execute format('create index if not exists %I on public.%I (user_id, updated_at)', t || '_user_updated', t);
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon', t);
@@ -144,4 +169,4 @@ begin
 end $$;
 
 -- Check afterwards (optional): every row below should show rowsecurity = true
--- select tablename, rowsecurity from pg_tables where schemaname = 'public' and tablename in ('notes','tasks','events','goals','milestones','habits','habit_logs','motivations');
+-- select tablename, rowsecurity from pg_tables where schemaname = 'public' and tablename in ('notes','tasks','events','goals','milestones','habits','habit_logs','motivations','trackers','tracker_entries');
