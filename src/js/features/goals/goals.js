@@ -6,22 +6,23 @@ import { onStatus } from '../../core/sync.js';
 import { confirmDialog } from '../../ui/confirm.js';
 import { bindBadges } from '../../ui/sync-badge.js';
 import { orbital } from '../../ui/orbital.js';
+import { safePhoto } from '../motivation/logic.js';
 import { liveProgress, progress, health, HEALTH_LABEL } from './logic.js';
 
-const goalRepo = repo('goals'), msRepo = repo('milestones'), taskRepo = repo('tasks');
-let root, goals = [], milestones = [], tasks = [], tab = 'active', openId = null, creating = false, loaded = false;
+const motRepo = repo('motivations'), goalRepo = repo('goals'), msRepo = repo('milestones'), taskRepo = repo('tasks');
+let root, whys = [], goals = [], milestones = [], tasks = [], tab = 'active', openId = null, creating = false, loaded = false;
 
 export async function mountGoals(el) {
   root = el;
   render();
   onStatus((s) => { if (s === 'synced') refresh(); });
-  document.addEventListener('orbit:data', (e) => { if (['goals', 'milestones', 'tasks'].includes(e.detail)) refresh(); });
+  document.addEventListener('orbit:data', (e) => { if (['goals', 'milestones', 'tasks', 'motivations'].includes(e.detail)) refresh(); });
   document.addEventListener('orbit:reset', () => { openId = null; creating = false; tab = 'active'; refresh(); });
   await refresh();
 }
 
 async function refresh(force = false) {
-  [goals, milestones, tasks] = await Promise.all([goalRepo.list(), msRepo.list(), taskRepo.list()]);
+  [goals, milestones, tasks, whys] = await Promise.all([goalRepo.list(), msRepo.list(), taskRepo.list(), motRepo.list()]);
   loaded = true;
   render(force);
 }
@@ -72,6 +73,7 @@ function renderDetail(g) {
   root.innerHTML =
     `<header class="screen-header row-between"><div><button class="link" data-close>\u2039 Goals</button><h1>${isNew ? 'New goal' : 'Goal'}</h1></div><span data-sync></span></header><div class="stack">` +
     (isNew ? '' : `<div class="card"><div class="t"><b>${p}%</b><span class="tag ${h}">${HEALTH_LABEL[h]}</span></div>${bar(p)}<div class="m">${esc(due(g))}${g.status !== 'active' ? ' \u00b7 progress kept from when it was closed' : ''}</div></div>`) +
+    (() => { const w = isNew ? null : whys.find((x) => x.goal_id === g.id); return w ? `<div class="card mot-card">${safePhoto(w.photo) ? `<img class="mot-thumb" src="${safePhoto(w.photo)}" alt="">` : ''}<div class="mot-body"><div class="m">Your why \u00b7 ${esc(w.title)}</div><div class="t">${esc(w.message)}</div></div></div>` : ''; })() +
     `<input class="input" data-f="title" maxlength="120" placeholder="Goal title" value="${esc(g.title)}" aria-label="Title">` +
     `<textarea class="input short" data-f="description" maxlength="500" placeholder="Why does this matter? (optional)" aria-label="Description">${esc(g.description)}</textarea>` +
     `<div class="row"><label class="field grow"><span>Start</span><input class="input" type="date" data-f="start_date" value="${esc(g.start_date || '')}"></label><label class="field grow"><span>Target date</span><input class="input" type="date" data-f="target_date" value="${esc(g.target_date || '')}"></label></div>` +

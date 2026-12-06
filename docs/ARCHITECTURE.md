@@ -42,3 +42,8 @@
 - 21 days is the first milestone; 66 days is offered as the "automatic" goal, based on a 2009 study (average 66 days, range 18 to 254).
 - `features/habits/tips.js`: short ideas inspired by Atomic Habits (own wording). `features/home/today.js`: Home summary card.
 - Polish: nav icons, touch feedback, staggered entrance on Home and Profile, completion pop. Only transform and opacity animate (plus one small progress ring).
+
+## Stage 3D (motivation, Home redesign)
+- New table `motivations` (IndexedDB version 4). The photo is chosen on the phone, shrunk to a small JPEG (about 720 px, at most about 220 KB) and stored as text in the row, so it syncs through the same outbox, is protected by the same Row Level Security, and works offline. Only data URLs of our own JPEGs are ever put in an image tag (`features/motivation/logic.js`). Trade-off: photos live in the database, not in file storage, so keep to a few pictures on the free tier.
+- Home is built from `features/motivation/hero.js` (photo and words), `features/home/today.js` (tappable summary) and an icon grid. Goals show a linked motivation as "Your why".
+- The orbit animation files (`ui/orbital.js`, `css/orbit.css`) were not changed.

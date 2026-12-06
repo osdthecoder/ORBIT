@@ -1,15 +1,25 @@
-const SCREENS = ['home', 'tasks', 'planner', 'track', 'profile', 'notes', 'goals'];
+const SCREENS = ['home', 'tasks', 'planner', 'track', 'profile', 'notes', 'goals', 'motivation'];
 let showFn = () => {};
 export const go = (name) => showFn(name);
+
+const ORDER = ['home', 'tasks', 'planner', 'track', 'profile'];
+let current = 'home';
 
 export function initRouter() {
   const buttons = document.querySelectorAll('[data-nav]');
 
   function show(name) {
     if (!SCREENS.includes(name)) name = 'home';
+    // Tabs slide in from the side they sit on; other screens rise in from the right.
+    const dir = ORDER.indexOf(name) < ORDER.indexOf(current) && ORDER.includes(name) ? 'slide-l' : 'slide-r';
+    current = name;
     document.querySelectorAll('.screen').forEach((s) => {
-      s.hidden = s.id !== 'screen-' + name;
+      const on = s.id === 'screen-' + name;
+      s.classList.remove('slide-l', 'slide-r');
+      if (on) s.classList.add(dir);
+      s.hidden = !on;
     });
+    window.scrollTo(0, 0);
     buttons.forEach((b) => {
       const active = b.dataset.nav === name;
       b.classList.toggle('is-active', active);

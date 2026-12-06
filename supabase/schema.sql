@@ -1,4 +1,4 @@
--- ORBIT database schema (Stage 3C: adds habits). Run in Supabase: SQL Editor > New query > paste > Run.
+-- ORBIT database schema (Stage 3D: adds motivations). Run in Supabase: SQL Editor > New query > paste > Run.
 -- Safe to run again: it only adds what is missing and refreshes the security policies.
 -- Every table has owner-only Row Level Security and no access for the anon role.
 -- No foreign keys between tables on purpose: the app syncs offline changes in any order,
@@ -110,10 +110,24 @@ create table if not exists public.habit_logs (
   deleted_at timestamptz
 );
 
+-- A person's motivating photo and words. The photo is a small JPEG stored as text (resized on the phone).
+create table if not exists public.motivations (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title text not null default '',
+  message text not null default '',
+  photo text check (photo is null or length(photo) <= 300000),
+  goal_id uuid,
+  is_primary boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
 do $$
 declare t text;
 begin
-  foreach t in array array['notes','tasks','events','goals','milestones','habits','habit_logs'] loop
+  foreach t in array array['notes','tasks','events','goals','milestones','habits','habit_logs','motivations'] loop
     execute format('create index if not exists %I on public.%I (user_id, updated_at)', t || '_user_updated', t);
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon', t);
@@ -130,4 +144,4 @@ begin
 end $$;
 
 -- Check afterwards (optional): every row below should show rowsecurity = true
--- select tablename, rowsecurity from pg_tables where schemaname = 'public' and tablename in ('notes','tasks','events','goals','milestones','habits','habit_logs');
+-- select tablename, rowsecurity from pg_tables where schemaname = 'public' and tablename in ('notes','tasks','events','goals','milestones','habits','habit_logs','motivations');

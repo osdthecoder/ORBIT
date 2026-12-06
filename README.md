@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 3C** (includes everything from Stages 1, 2, 3A and 3B): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, icons and smoother animations, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 3D** (includes everything from Stages 1, 2, 3A, 3B and 3C): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -28,20 +28,20 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 5. Download `orbit-debug-apk`, **delete any older app-debug.apk files from Downloads**, and **uninstall the old ORBIT app once** (this build uses a fixed debug key, so later builds install over each other). Then install.
 6. Open the app, then Profile. The About card shows `Build <id>`. The splash shows the same id. A new id after each build proves you are running the new APK.
 
-## Before testing Stage 3C (one-time Supabase step, required)
-Open Supabase > SQL Editor > New query, paste the whole of `supabase/schema.sql`, tap Run. It is safe to run again, and one run covers everything (notes, tasks, events, goals, milestones, habits and habit logs). If you already ran an older version, run this one too: it adds the new `habits` and `habit_logs` tables. Until you do, habits work on your phone but sync shows Failed (nothing is lost; it retries and succeeds after the SQL has run).
+## Before testing Stage 3D (one-time Supabase step, required)
+Run `supabase/schema.sql` once in Supabase: SQL Editor > New query > paste the whole file > Run. This version replaces every earlier one (it creates notes, tasks, events, goals, milestones, habits, habit logs and motivations, with owner-only Row Level Security). It is safe to run again. The tables do NOT appear in the SQL Editor. After running, look in **Table Editor** in the Supabase menu. Until you run it, the app works on your phone but the sync badge shows Failed (nothing is lost; it retries and succeeds after the SQL has run).
 
-## Testing Stage 3C on your phone
-**Habits** (bottom tab: Track)
-1. Tap + and fill in the guided form: habit, who you are becoming, the cue ("After I..."), where and when, a 2-minute tiny version, a reward, days, and 21 or 66 days.
-2. Tap Start my challenge. Your habit card shows a streak, best streak, "Day 1 / 21" and 21 progress dots.
-3. Tap the big circle to mark today done (it pops). Tap again to undo. Tap one of the 7 small day buttons to fill in a past day.
-4. Tap "I only did the tiny version" for a bad day: it still counts.
-5. Skip a day, then open the app the next day: you should see a "Never miss twice" nudge.
-6. At the top: a ring showing habits done today and an "Idea of the day" from Atomic Habits.
-7. Open a habit to edit, archive or delete it (confirmations appear).
+## Testing Stage 3D on your phone
+**Home** (completely redesigned): greeting with your name and today's date, the orbit emblem, a motivation card, a Today card (tap a tile to jump to Habits, Tasks or Planner), and six icon tiles: Tasks, Planner, Habits, Goals, Notes, Motivation. The old test card is gone.
 
-**Home** now has a Today card (habits done, tasks due, events). Bottom tabs have icons. Check animations feel smooth and nothing lags.
+**Motivation** (Home > Motivation)
+1. Tap + . Tap Choose photo and pick a picture of a person or thing that motivates you. It is shrunk on your phone first.
+2. Write who or what it is and why, in your own words. Optionally link a goal. Keep Show on Home selected. Save.
+3. Go back to Home: your photo and words greet you. Tap the card to edit.
+4. Open the linked goal in Goals: your "why" appears at the top.
+5. Try a very large photo and a photo from the camera. Remove the photo and delete the motivation (confirmation appears).
+
+**Feel:** tabs slide in from the side they sit on, taps give a tiny vibration on important buttons, the profile shows your initial. The orbit animation is unchanged.
 
 **Look and feel**
 - Splash: a steady centre emblem with three orbits and small nodes moving at different speeds and directions, light trails, a slow glow. Home shows a small version beside the title.

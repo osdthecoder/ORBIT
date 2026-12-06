@@ -6,6 +6,9 @@ import { mountPlanner } from './features/planner/planner.js';
 import { mountGoals } from './features/goals/goals.js';
 import { mountHabits } from './features/habits/habits.js';
 import { mountToday } from './features/home/today.js';
+import { mountMotivation } from './features/motivation/motivation.js';
+import { mountHero } from './features/motivation/hero.js';
+import { startHaptics } from './ui/haptic.js';
 import { mountNotes } from './features/notes/notes.js';
 import { mountTasks } from './features/tasks/tasks.js';
 import { confirmDialog } from './ui/confirm.js';
@@ -26,6 +29,12 @@ function enterApp(sess, offline) {
   $('#shell').hidden = false;
   $('#acct-email').textContent = sess.preview ? 'Preview mode (not signed in)' : sess.user.email;
   $('#acct-offline').hidden = !offline;
+  const name = sess.preview ? '' : (sess.user.name || '').split(' ')[0];
+  const hr = new Date().getHours();
+  $('#home-greet').textContent = (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + (name ? ', ' + name : '');
+  $('#home-date').textContent = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  $('#acct-name').textContent = name || (sess.preview ? 'Preview mode' : 'Your account');
+  $('#acct-avatar').textContent = (name || (sess.preview ? 'P' : sess.user.email) || '?')[0].toUpperCase();
   if (!routerStarted) {
     initRouter();
     routerStarted = true;
@@ -35,6 +44,9 @@ function enterApp(sess, offline) {
     mountGoals($('#screen-goals'));
     mountHabits($('#screen-track'));
     mountToday($('#home-today'));
+    mountMotivation($('#screen-motivation'));
+    mountHero($('#home-hero'));
+    startHaptics();
     $('#home-orbital').innerHTML = orbital(72, 'mini');
     $('#shell').querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
     const hs = $('#home-sync'); hs.setAttribute('data-sync', ''); bindBadges($('#shell'));
@@ -57,7 +69,7 @@ async function boot() {
   enterApp(sess, state === 'offline');
 }
 
-$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 3C';
+$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 3D';
 $('#btn-signout').onclick = async () => {
   await syncNow();
   if ((await pendingCount()) > 0 && !(await confirmDialog('Some changes have not synced yet. Signing out will discard them from this phone.', 'Sign out anyway'))) return;
