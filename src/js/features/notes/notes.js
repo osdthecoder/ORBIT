@@ -1,9 +1,9 @@
 import { $, esc, fmt } from '../../core/dom.js';
 import { repo } from '../../core/repo.js';
-import { go } from '../../core/router.js';
 import { onStatus } from '../../core/sync.js';
 import { confirmDialog } from '../../ui/confirm.js';
 import { bindBadges } from '../../ui/sync-badge.js';
+import { touchNote } from './recent.js';
 
 const CATS = ['Work', 'Study', 'Personal'];
 const notes = repo('notes');
@@ -13,6 +13,8 @@ export async function mountNotes(el) {
   root = el;
   onStatus((s) => { if (s === 'synced' && !editing) refresh(); });
   document.addEventListener('orbit:reset', () => { editing = null; q = ''; cat = 'All'; refresh(); });
+  document.addEventListener('orbit:quick', (e) => { if (e.detail === 'note') openEditor({ title: '', body: '', category: 'Personal', tags: [], pinned: false }); });
+  document.addEventListener('orbit:open-note', (e) => { const n = items.find((x) => x.id === e.detail); if (n) openEditor(n); });
   await refresh();
 }
 
@@ -27,7 +29,7 @@ function renderList() {
     .filter((n) => (cat === 'All' || n.category === cat) && (!t || (n.title + ' ' + n.body + ' ' + n.tags.join(' ')).toLowerCase().includes(t)))
     .sort((a, b) => (b.pinned - a.pinned) || b.updated_at.localeCompare(a.updated_at));
   root.innerHTML =
-    '<header class="screen-header row-between"><div><button class="link" data-back>\u2039 Home</button><h1>Notes</h1></div><span data-sync></span></header>' +
+    '<header class="screen-header row-between"><h1>Notes</h1><span data-sync></span></header>' +
     `<input class="input" data-q type="search" placeholder="Search notes" value="${esc(q)}" aria-label="Search notes">` +
     `<div class="chips">${['All', ...CATS].map((c) => `<button class="chip ${c === cat ? 'is-selected' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>` +
     (shown.length
@@ -35,7 +37,6 @@ function renderList() {
       : `<div class="empty"><strong>${items.length ? 'No matching notes' : 'No notes yet'}</strong>${items.length ? 'Try another search or category.' : 'Tap + to write your first note.'}</div>`) +
     '<button class="fab" data-new aria-label="New note">+</button>';
   bindBadges(root);
-  $('[data-back]', root).onclick = () => go('home');
   $('[data-new]', root).onclick = () => openEditor({ title: '', body: '', category: 'Personal', tags: [], pinned: false });
   const input = $('[data-q]', root);
   input.oninput = () => { q = input.value; const pos = input.selectionStart; renderList(); const n = $('[data-q]', root); n.focus(); n.setSelectionRange(pos, pos); };
@@ -45,6 +46,7 @@ function renderList() {
 
 function openEditor(note) {
   editing = { ...note };
+  touchNote(note.id);
   root.innerHTML =
     '<header class="screen-header row-between"><div><button class="link" data-close>\u2039 Notes</button><h1>Note</h1></div><span data-sync></span></header>' +
     '<div class="stack">' +

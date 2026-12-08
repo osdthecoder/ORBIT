@@ -20,7 +20,7 @@
 .onb p { margin-top: var(--space-3); }
 .dots { display: flex; justify-content: center; gap: 8px; margin: var(--space-5) 0 0; }
 .dots span { width: 8px; height: 8px; border-radius: 999px; background: var(--border-strong); transition: width 0.2s var(--ease), background 0.2s var(--ease); }
-.dots .on { width: 24px; background: var(--sand); }
+.dots .on { width: 24px; background: var(--edge); }
 
 /* Auth */
 .auth-head { text-align: center; margin-bottom: var(--space-5); }
@@ -42,6 +42,6 @@
 }
 
 .msg { margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-s); font-size: 0.9rem; color: var(--text); border: 1px solid var(--border-strong); }
-.msg-error { border-color: var(--sand); background: var(--primary-soft); }
+.msg-error { border-color: var(--edge); background: var(--primary-soft); }
 .msg-info { background: var(--surface-2); }
 .notice { margin-bottom: var(--space-3); padding: var(--space-3); border-radius: var(--radius-s); background: var(--surface-2); border: 1px solid var(--border-strong); font-size: 0.9rem; }

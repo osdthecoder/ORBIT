@@ -5,7 +5,7 @@ import { dayId } from '../../core/ids.js';
 import { onStatus } from '../../core/sync.js';
 import { confirmDialog } from '../../ui/confirm.js';
 import { bindBadges } from '../../ui/sync-badge.js';
-import { orbital } from '../../ui/orbital.js';
+import { skeleton } from '../../ui/skeleton.js';
 import { clean, series, stats, fmtValue } from './logic.js';
 
 const tRepo = repo('trackers'), eRepo = repo('tracker_entries');
@@ -18,6 +18,7 @@ export async function mountTrackers(el) {
   onStatus((s) => { if (s === 'synced') refresh(); });
   document.addEventListener('orbit:data', (e) => { if (e.detail === 'trackers' || e.detail === 'tracker_entries') refresh(); });
   document.addEventListener('orbit:reset', () => { openId = null; creating = false; shown = false; refresh(true); });
+  document.addEventListener('orbit:quick', (e) => { if (e.detail === 'tracker') { openId = null; creating = true; render(true); } });
   await refresh();
 }
 
@@ -38,7 +39,7 @@ async function setDay(tr, date, value) {
 function render(force = false) {
   const el = document.activeElement;
   if (!force && (openId || creating) && root.contains(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
-  if (!loaded) { root.innerHTML = `<div class="empty">${orbital(56, 'loader')}</div>`; return; }
+  if (!loaded) { root.innerHTML = skeleton(3); return; }
   if (creating) return renderForm({ name: '', kind: 'number', unit: '', target: null, status: 'active' });
   const tr = openId && trackers.find((x) => x.id === openId);
   if (tr) return renderForm(tr);

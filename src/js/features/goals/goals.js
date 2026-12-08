@@ -5,7 +5,8 @@ import { go } from '../../core/router.js';
 import { onStatus } from '../../core/sync.js';
 import { confirmDialog } from '../../ui/confirm.js';
 import { bindBadges } from '../../ui/sync-badge.js';
-import { orbital } from '../../ui/orbital.js';
+import { skeleton } from '../../ui/skeleton.js';
+import { toggleDone } from '../tasks/actions.js';
 import { safePhoto } from '../motivation/logic.js';
 import { liveProgress, progress, health, HEALTH_LABEL } from './logic.js';
 
@@ -18,6 +19,7 @@ export async function mountGoals(el) {
   onStatus((s) => { if (s === 'synced') refresh(); });
   document.addEventListener('orbit:data', (e) => { if (['goals', 'milestones', 'tasks', 'motivations'].includes(e.detail)) refresh(); });
   document.addEventListener('orbit:reset', () => { openId = null; creating = false; tab = 'active'; refresh(); });
+  document.addEventListener('orbit:quick', (e) => { if (e.detail === 'goal') { openId = null; creating = true; render(true); } });
   await refresh();
 }
 
@@ -40,7 +42,7 @@ const due = (g) => {
 function render(force = false) {
   const el = document.activeElement;
   if (!force && (openId || creating) && root.contains(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
-  if (!loaded) { root.innerHTML = `<div class="empty">${orbital(56, 'loader')}</div>`; return; }
+  if (!loaded) { root.innerHTML = skeleton(3); return; }
   if (creating) return renderDetail(NEW());
   const g = openId && goals.find((x) => x.id === openId);
   if (g) return renderDetail(g);
@@ -122,7 +124,7 @@ function wireDetail(g, isNew, linked) {
   });
   const toggle = (sel, find, save) => root.querySelectorAll(sel).forEach((b) => { b.onclick = () => save(find(b)); });
   toggle('[data-mdone]', (b) => milestones.find((m) => m.id === b.dataset.mdone), (m) => msRepo.save({ ...m, done: !m.done }));
-  toggle('[data-tdone]', (b) => tasks.find((t) => t.id === b.dataset.tdone), (t) => taskRepo.save({ ...t, done: !t.done }));
+  toggle('[data-tdone]', (b) => tasks.find((t) => t.id === b.dataset.tdone), (t) => toggleDone(taskRepo, t));
   toggle('[data-tunlink]', (b) => tasks.find((t) => t.id === b.dataset.tunlink), (t) => taskRepo.save({ ...t, goal_id: null }));
   const link = $('[data-tlink]', root);
   if (link) link.onchange = () => { const t = tasks.find((x) => x.id === link.value); if (t) taskRepo.save({ ...t, goal_id: g.id }); };

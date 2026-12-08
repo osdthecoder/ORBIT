@@ -1,8 +1,9 @@
-const SCREENS = ['home', 'tasks', 'planner', 'track', 'profile', 'notes', 'goals', 'motivation'];
+const SCREENS = ['home', 'notes', 'tasks', 'planner', 'insights', 'track', 'profile', 'goals', 'motivation'];
 let showFn = () => {};
 export const go = (name) => showFn(name);
+export const getCurrent = () => current;
 
-const ORDER = ['home', 'tasks', 'planner', 'track', 'profile'];
+const ORDER = ['home', 'notes', 'tasks', 'planner', 'insights'];
 let current = 'home';
 
 export function initRouter() {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0D1B2A">
+  <meta name="theme-color" content="#1E2023">
   <title>OBSYRA ORBIT</title>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -18,9 +18,12 @@
   <div id="shell" hidden>
   <main id="app">
     <section class="screen" id="screen-home" hidden>
+      <div class="row-between home-top">
+        <p class="eyebrow">OBSYRA ORBIT</p>
+        <button class="avatar sm" id="home-avatar" data-go="profile" aria-label="Open profile">?</button>
+      </div>
       <header class="home-head">
         <div>
-          <p class="eyebrow">OBSYRA ORBIT</p>
           <h1 id="home-greet">Welcome</h1>
           <p class="m" id="home-date"></p>
           <span class="sync sync-pending" id="home-sync">Local only</span>
@@ -28,18 +31,26 @@
         <div id="home-orbital"></div>
       </header>
       <div id="home-sections" class="home-sections">
+        <div data-sec="shortcuts"><div class="shortcuts">
+          <button class="short" data-go="notes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg></span><span><b>Notes</b><small>Write and search</small></span></button>
+          <button class="short" data-go="tasks"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 12l2 2 4-4"/></svg></span><span><b>Checklists</b><small>Tasks and steps</small></span></button>
+        </div></div>
         <div data-sec="hero"><div id="home-hero"></div></div>
         <div data-sec="today"><div id="home-today"></div></div>
+        <div data-sec="tasks"><div id="w-tasks"></div></div>
+        <div data-sec="events"><div id="w-events"></div></div>
+        <div data-sec="goals"><div id="w-goals"></div></div>
+        <div data-sec="notes"><div id="w-notes"></div></div>
         <div data-sec="explore">
-      <h2 class="section-title">Explore</h2>
-      <div class="grid">
-        <button class="tile-btn" data-go="tasks"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 12l2 2 4-4"/></svg></span><span>Tasks</span></button>
-        <button class="tile-btn" data-go="planner"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></span><span>Planner</span></button>
-        <button class="tile-btn" data-go="track"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7M21 12a9 9 0 0 1-15 6.7M18 3v4h-4M6 21v-4h4"/></svg></span><span>Habits</span></button>
-        <button class="tile-btn" data-go="goals"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span>Goals</span></button>
-        <button class="tile-btn" data-go="notes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg></span><span>Notes</span></button>
-        <button class="tile-btn" data-go="motivation"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span>Motivation</span></button>
-      </div>
+          <h2 class="section-title">All features</h2>
+          <div class="grid">
+            <button class="tile-btn" data-go="track" data-pane="habits"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7M21 12a9 9 0 0 1-15 6.7M18 3v4h-4M6 21v-4h4"/></svg></span><span>Habits</span></button>
+            <button class="tile-btn" data-go="track" data-pane="trackers"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span><span>Trackers</span></button>
+            <button class="tile-btn" data-go="goals"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span>Goals</span></button>
+            <button class="tile-btn" data-go="motivation"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span>Motivation</span></button>
+            <button class="tile-btn" data-go="planner"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></span><span>Planner</span></button>
+            <button class="tile-btn" data-go="profile"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg></span><span>Profile</span></button>
+          </div>
         </div>
       </div>
       <button class="link customize" id="home-customize">Customize Home</button>
@@ -53,16 +64,19 @@
 
     <section class="screen" id="screen-goals" hidden></section>
 
+    <section class="screen" id="screen-insights" hidden></section>
+
     <section class="screen" id="screen-motivation" hidden></section>
 
     <section class="screen" id="screen-track" hidden>
+      <button class="link" data-back>‹ Home</button>
       <div class="seg"><button class="is-selected" data-seg="habits">Habits</button><button data-seg="trackers">Trackers</button></div>
       <div id="pane-habits"></div>
       <div id="pane-trackers" hidden></div>
     </section>
 
     <section class="screen" id="screen-profile" hidden>
-      <header class="screen-header"><h1>Profile</h1></header>
+      <header class="screen-header"><button class="link" data-back>‹ Home</button><h1>Profile</h1></header>
       <div class="card">
         <div class="acct"><div class="avatar" id="acct-avatar" aria-hidden="true">?</div><div><h2 id="acct-name">Your account</h2><p id="acct-email" class="muted"></p></div></div>
         <p id="acct-offline" class="muted" hidden>Offline: your session will refresh when you reconnect.</p>
@@ -77,11 +91,13 @@
 
   <nav class="bottom-nav" aria-label="Main">
     <button data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button>
+    <button data-nav="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg><span>Notes</span></button>
     <button data-nav="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 12l2 2 4-4"/></svg><span>Tasks</span></button>
     <button data-nav="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Planner</span></button>
-    <button data-nav="track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg><span>Track</span></button>
-    <button data-nav="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></button>
+    <button data-nav="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg><span>Insights</span></button>
   </nav>
+  <button id="quick-fab" aria-label="Quick add" aria-haspopup="dialog">+</button>
+  <div id="offline-bar" role="status" hidden>Offline: changes are saved and will sync</div>
   </div>
 
   <script type="module" src="js/main.js"></script>

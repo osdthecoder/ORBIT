@@ -1,38 +1,47 @@
-/* OBSYRA ORBIT official palette. Change colours here only. */
+/* OBSYRA ORBIT: "Royal Charcoal" identity. Change colours here only. */
 :root {
-  /* Official palette */
-  --navy: #0D1B2A;    /* Deep Navy: app background */
-  --slate: #1B263B;   /* Dark Slate: cards, panels, navigation */
-  --steel: #415A77;   /* Steel Blue: secondary elements, selected surfaces, primary buttons */
-  --sage: #778D7A;    /* Muted Sage: progress, habits, positive states */
-  --sand: #D4C4A8;    /* Warm Sand: subtle borders, highlights, attention */
-  --ivory: #F4F1DE;   /* Soft Ivory: text and icons */
+  /* Official palette (the four Royal Charcoal greys) */
+  --c1: #1E2023;   /* darkest: app background */
+  --c2: #1E1F22;   /* near-black: sunken fields */
+  --c3: #47484C;   /* graphite: surfaces */
+  --c4: #4C4E51;   /* graphite, lighter: selected and raised surfaces */
 
-  /* Same colours as channels, for translucent layers (glows, trails) */
-  --navy-rgb: 13 27 42;
-  --steel-rgb: 65 90 119;
-  --sage-rgb: 119 141 122;
-  --sand-rgb: 212 196 168;
-  --ivory-rgb: 244 241 222;
+  /* Light neutral for text (not part of the four, derived: a pale grey, no hue) */
+  --text: #ECEDEF;
+  --muted: #A9ABB0;            /* 7.2:1 on the background, 5.4:1 on glass cards */
+
+  /* Channels for translucent layers */
+  --bg-rgb: 30 32 35;
+  --glass-rgb: 71 72 76;
+  --light-rgb: 236 237 239;
+  --orbit-a-rgb: 236 237 239;  /* orbit node A, glow */
+  --orbit-b-rgb: 169 171 176;  /* orbit node B */
+  --orbit-c-rgb: 236 237 239;  /* orbit node C */
+  --orbit-aura-rgb: 76 78 81;  /* orbit aura */
 
   /* Roles */
-  --bg: var(--navy);
-  --surface: var(--slate);
-  --text: var(--ivory);
-  --primary: var(--steel);
-  --on-primary: var(--ivory);
-  --positive: var(--sage);
-  --on-positive: var(--navy);
-  --warn: var(--sand);
+  --bg: var(--c1);
+  --bg-sunken: var(--c2);
+  --surface: rgb(var(--glass-rgb) / 0.42);          /* frosted card fill */
+  --surface-solid: #2C2D31;                          /* where translucency is not safe (dialogs, menus) */
+  --surface-2: rgb(76 78 81 / 0.55);                 /* raised: tiles, calendar cells, inner blocks */
+  --selected: var(--c4);                             /* selected chip, tab, day */
+  --core: var(--c4);                                 /* orbit emblem disc */
+  --border: rgb(var(--light-rgb) / 0.09);            /* thin translucent border */
+  --border-strong: rgb(var(--light-rgb) / 0.2);
+  --edge: rgb(var(--light-rgb) / 0.42);              /* highlight: today, focus, attention */
+  --primary: #E4E5E8;                                /* main buttons: light fill, dark text */
+  --on-primary: var(--c1);
+  --primary-hover: #CBCCD0;
+  --primary-soft: rgb(76 78 81 / 0.6);               /* soft selected background */
+  --positive: #D8D9DD;                               /* progress fill, completed marks */
+  --on-positive: var(--c1);
+  --warn: var(--edge);
 
-  /* Tints mixed from the palette */
-  --surface-2: #283850;       /* slate + 35% steel: raised surface */
-  --border: #3C424F;          /* slate + 18% sand: subtle border */
-  --border-strong: #56595E;   /* slate + 32% sand */
-  --muted: #B3B4AD;           /* ivory + 30% slate: 8.3:1 on navy, 7.2:1 on slate */
-  --primary-hover: #374D68;   /* steel darkened */
-  --primary-soft: #24374D;    /* navy + 45% steel: selected backgrounds */
-  --shadow: 0 4px 14px rgba(13, 27, 42, 0.45);
+  /* Glass and depth */
+  --blur: 12px;                                       /* only a few surfaces use blur (nav, menu, dialogs, hero) */
+  --highlight: inset 0 1px 0 rgb(var(--light-rgb) / 0.08);
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.35);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -41,9 +50,9 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  --radius-s: 10px;
-  --radius-m: 16px;
-  --radius-l: 24px;
+  --radius-s: 12px;
+  --radius-m: 18px;
+  --radius-l: 26px;
 
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);

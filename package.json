@@ -5,6 +5,7 @@
   "description": "OBSYRA ORBIT - Your Life. In Order.",
   "dependencies": {
     "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.0",
     "@capacitor/cli": "^6.2.0",
     "@capacitor/core": "^6.2.0"
   }

@@ -5,9 +5,9 @@ const core = `<svg class="o-core" viewBox="0 0 40 40" fill="none" aria-hidden="t
 
 // tilt (deg), squash (vertical scale), clockwise?, seconds, start angle (deg), colour channel, node size (% of orbit box)
 const ORBITS = {
-  a: { tilt: -22, k: 0.38, dir: 1, dur: 22, a0: 20, c: 'var(--sage-rgb)', n: 7, trail: true },
-  b: { tilt: 34, k: 0.52, dir: -1, dur: 30, a0: 200, c: 'var(--sand-rgb)', n: 5.5, trail: true },
-  c: { tilt: 0, k: 1, dir: 1, dur: 13, a0: 300, c: 'var(--ivory-rgb)', n: 5, trail: false },
+  a: { tilt: -22, k: 0.38, dir: 1, dur: 22, a0: 20, c: 'var(--orbit-a-rgb)', n: 7, trail: true },
+  b: { tilt: 34, k: 0.52, dir: -1, dur: 30, a0: 200, c: 'var(--orbit-b-rgb)', n: 5.5, trail: true },
+  c: { tilt: 0, k: 1, dir: 1, dur: 13, a0: 300, c: 'var(--orbit-c-rgb)', n: 5, trail: false },
 };
 const SETS = { full: ['a', 'b', 'c'], mini: ['a', 'c'], loader: ['c'] };
 const INSET = { a: 0, b: 12, c: 27 };

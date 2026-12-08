@@ -3,12 +3,12 @@
 .orbital > * { position: absolute; }
 
 /* Depth: faint aura, then a breathing glow, then orbits, then the still core. */
-.o-aura { inset: 6%; border-radius: 50%; background: radial-gradient(circle, rgb(var(--steel-rgb) / 0.28), transparent 68%); }
-.o-glow { inset: 30%; border-radius: 50%; background: radial-gradient(circle, rgb(var(--sage-rgb) / 0.45), transparent 70%); animation: o-breathe 6s ease-in-out infinite; }
+.o-aura { inset: 6%; border-radius: 50%; background: radial-gradient(circle, rgb(var(--orbit-aura-rgb) / 0.28), transparent 68%); }
+.o-glow { inset: 30%; border-radius: 50%; background: radial-gradient(circle, rgb(var(--orbit-a-rgb) / 0.45), transparent 70%); animation: o-breathe 6s ease-in-out infinite; }
 .o-core { inset: 36%; width: 28%; height: 28%; }
 .o-core .c-ring { stroke: var(--text); }
-.o-core .c-disc { fill: var(--steel); }
-.o-core .c-dot { fill: var(--sand); }
+.o-core .c-disc { fill: var(--core); }
+.o-core .c-dot { fill: var(--muted); }
 
 /* One orbit = a tilted, squashed plane holding a ring and a spinning layer with a node and trail. */
 .o-plane { inset: var(--in); transform: rotate(var(--tilt)) scaleY(var(--k)); }

@@ -4,7 +4,7 @@ import { repo } from '../../core/repo.js';
 import { onStatus } from '../../core/sync.js';
 import { confirmDialog, notice } from '../../ui/confirm.js';
 import { bindBadges } from '../../ui/sync-badge.js';
-import { orbital } from '../../ui/orbital.js';
+import { skeleton } from '../../ui/skeleton.js';
 import { logId } from './ids.js';
 import { tipOfTheDay } from './tips.js';
 import { DAY_LABELS, ALL_DAYS, scheduledOn, completions, streaks, missedYesterday, stageOf, weekStrip, todaySummary } from './logic.js';
@@ -19,6 +19,7 @@ export async function mountHabits(el) {
   onStatus((s) => { if (s === 'synced') refresh(); });
   document.addEventListener('orbit:data', (e) => { if (e.detail === 'habits' || e.detail === 'habit_logs') refresh(); });
   document.addEventListener('orbit:reset', () => { openId = null; creating = false; ringShown = false; refresh(true); });
+  document.addEventListener('orbit:quick', (e) => { if (e.detail === 'habit') { openId = null; creating = true; render(true); } });
   await refresh();
 }
 
@@ -47,7 +48,7 @@ async function toggle(h, date, tiny = false) {
 function render(force = false) {
   const el = document.activeElement;
   if (!force && (openId || creating) && root.contains(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
-  if (!loaded) { root.innerHTML = `<div class="empty">${orbital(56, 'loader')}</div>`; return; }
+  if (!loaded) { root.innerHTML = skeleton(3); return; }
   if (creating) return renderForm(NEW());
   const h = openId && habits.find((x) => x.id === openId);
   if (h) return renderForm(h);

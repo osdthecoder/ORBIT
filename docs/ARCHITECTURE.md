@@ -58,3 +58,10 @@
 ## Roadmap
 Done: Stages 1 to 3E (design system, sign-in, notes, tasks, planner, goals, habits, motivation, trackers, customizable Home).
 Next: reminders and notifications (standard first, then voice recordings, then scheduled voice playback), settings with data export and backup/restore, reports, release build, full testing.
+
+## Stage 4A (Royal Charcoal glass redesign)
+- Palette: the four greys live in `tokens.css` with a pale neutral for text. Feature CSS uses role tokens (`--surface`, `--selected`, `--primary`, `--positive`, `--edge`). Blur is limited to the floating nav, the quick menu, dialogs and the motivation card (`--blur`). The orbit animation keeps its motion; only colour token names changed (`--orbit-*-rgb`).
+- Navigation: Home, Notes, Tasks, Planner, Insights. Quick-add menu in `ui/quick.js` dispatches `orbit:quick`; each feature listens and opens its own "new" form. Back button in `ui/back.js`.
+- Home widgets: `home/layout.js` (order, hidden, sizes), `home/customize.js`, `home/widgets.js`. Insights: `features/insights`.
+- Database: one new column, `tasks.completed_at` (`supabase/migration-4a.sql`). No new tables, no second data layer.
+- Known limits: back button and the new `@capacitor/app` plugin are untested on a device; the in-app Reminders and Voice entries come with those stages.

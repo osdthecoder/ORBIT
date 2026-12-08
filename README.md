@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 3E** (includes everything from Stages 1, 2, 3A, 3B, 3C and 3D): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 4A** (Royal Charcoal glass redesign; includes everything from Stages 1 to 3E): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -28,11 +28,22 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 5. Download `orbit-debug-apk`, **delete any older app-debug.apk files from Downloads**, and **uninstall the old ORBIT app once** (this build uses a fixed debug key, so later builds install over each other). Then install.
 6. Open the app, then Profile. The About card shows `Build <id>`. The splash shows the same id. A new id after each build proves you are running the new APK.
 
-## Before testing Stage 3E (one-time Supabase step, required)
-Run `supabase/schema.sql` once in Supabase: SQL Editor > New query > paste the whole file > Run. This version replaces every earlier one (it creates notes, tasks, events, goals, milestones, habits, habit logs, motivations, trackers and tracker entries, all with owner-only Row Level Security). It is safe to run again, so run it even if you ran an older version: this one adds the two tracker tables. The tables appear in **Table Editor** (not the SQL Editor). Until you run it, the app works on your phone but the sync badge shows Failed (nothing is lost; it retries and succeeds after the SQL has run).
+## Before testing Stage 4A: one small database change
+This stage adds one column (`completed_at` on tasks, used by Insights). Either run the whole `supabase/schema.sql` again (safe, adds only what is missing) or run just `supabase/migration-4a.sql`: Supabase > SQL Editor > New query > paste > Run. Nothing is dropped. Until you run it, syncing a completed task shows Failed (nothing is lost; it retries after the SQL has run).
 
-## Testing Stage 3E on your phone
-**Trackers** (Track tab > Trackers)
+## Testing Stage 4A on your phone
+1. **Look:** a dark charcoal app with frosted glass cards, a floating bottom bar with Home, Notes, Tasks, Planner and Insights, and the same orbit animation in grey tones.
+2. **Notes and checklists are one tap away:** the first two tiles on Home, and tabs in the bottom bar. Checklists means your Tasks with their steps.
+3. **The + button** (bottom right): Create note, Add task, Create event, Add goal, New habit, New tracker. Each opens the real screen with a new item ready. (Reminders and voice reminders will join the menu when they are built.)
+4. **Home widgets:** tap Customize Home to move, hide, resize (Compact or Large) and Restore default. My tasks lets you tick a task from Home and tap Undo. Goals and Recent notes are hidden by default; turn them on.
+5. **Insights tab:** tasks completed, habit consistency, goal progress, 7 or 28 days. These are real numbers, not a score.
+6. **Tasks:** filters Pending, Overdue, Done, All; priority bars; Undo after completing.
+7. **Back button:** inside an editor it goes back; on a screen it returns Home; on Home it leaves the app. This needs a new plugin (`@capacitor/app`), so confirm it works on your phone.
+8. **Profile** is now the round button at the top right of Home. Habits, Trackers, Goals, Motivation are under All features on Home.
+9. Turn on airplane mode: a small "Offline" pill appears at the top.
+
+**Habits and Trackers** (Home > All features)
+ > Trackers)
 1. Tap + . Name it (for example "Study hours"), keep "A number", set a unit (hours) and a daily target (3). Create.
 2. On the card type an amount and tap Add. Add more: the day's total grows. A progress bar shows your target, and a 7-day chart and week / average / month numbers update.
 3. Create a "Yes or no" tracker (for example "Meditated"): tap the circle to tick today, tap again to untick. It shows your streak.

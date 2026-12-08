@@ -2,7 +2,7 @@
   "appId": "com.obsyra.orbit",
   "appName": "OBSYRA ORBIT",
   "webDir": "src",
-  "backgroundColor": "#0D1B2A",
+  "backgroundColor": "#1E2023",
   "android": {
     "allowMixedContent": false
   }

@@ -1,4 +1,4 @@
-import { initRouter, go } from './core/router.js';
+import { initRouter, go, getCurrent } from './core/router.js';
 import { clearLocal } from './core/idb.js';
 import { startSync, syncNow, pendingCount, TABLES } from './core/sync.js';
 import { orbital, pauseWhenHidden } from './ui/orbital.js';
@@ -6,6 +6,10 @@ import { mountPlanner } from './features/planner/planner.js';
 import { mountGoals } from './features/goals/goals.js';
 import { mountHabits } from './features/habits/habits.js';
 import { mountToday } from './features/home/today.js';
+import { mountWidgets } from './features/home/widgets.js';
+import { mountInsights } from './features/insights/insights.js';
+import { openQuick } from './ui/quick.js';
+import { makeBackHandler } from './ui/back.js';
 import { mountMotivation } from './features/motivation/motivation.js';
 import { mountHero } from './features/motivation/hero.js';
 import { startHaptics } from './ui/haptic.js';
@@ -27,8 +31,10 @@ let routerStarted = false;
 pauseWhenHidden();
 
 function enterApp(sess, offline) {
-  $('#gate').hidden = true;
+  const gate = $('#gate');
   $('#shell').hidden = false;
+  gate.classList.add('leaving'); // fade the splash/sign-in away instead of cutting
+  setTimeout(() => { gate.hidden = true; gate.classList.remove('leaving'); }, 360);
   $('#acct-email').textContent = sess.preview ? 'Preview mode (not signed in)' : sess.user.email;
   $('#acct-offline').hidden = !offline;
   const name = sess.preview ? '' : (sess.user.name || '').split(' ')[0];
@@ -37,6 +43,7 @@ function enterApp(sess, offline) {
   $('#home-date').textContent = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
   $('#acct-name').textContent = name || (sess.preview ? 'Preview mode' : 'Your account');
   $('#acct-avatar').textContent = (name || (sess.preview ? 'P' : sess.user.email) || '?')[0].toUpperCase();
+  $('#home-avatar').textContent = $('#acct-avatar').textContent;
   if (!routerStarted) {
     initRouter();
     routerStarted = true;
@@ -46,21 +53,31 @@ function enterApp(sess, offline) {
     mountGoals($('#screen-goals'));
     mountHabits($('#pane-habits'));
     mountTrackers($('#pane-trackers'));
-    $('#screen-track').querySelectorAll('[data-seg]').forEach((b) => {
-      b.onclick = () => {
-        $('#screen-track').querySelectorAll('[data-seg]').forEach((x) => x.classList.toggle('is-selected', x === b));
-        $('#pane-habits').hidden = b.dataset.seg !== 'habits';
-        $('#pane-trackers').hidden = b.dataset.seg !== 'trackers';
-      };
-    });
+    const showPane = (name) => {
+      $('#screen-track').querySelectorAll('[data-seg]').forEach((x) => x.classList.toggle('is-selected', x.dataset.seg === name));
+      $('#pane-habits').hidden = name !== 'habits';
+      $('#pane-trackers').hidden = name !== 'trackers';
+    };
+    $('#screen-track').querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => showPane(b.dataset.seg); });
+    document.addEventListener('orbit:track-pane', (e) => showPane(e.detail));
     applyLayout($('#home-sections'));
     $('#home-customize').onclick = () => openCustomize($('#home-sections'));
     mountToday($('#home-today'));
     mountMotivation($('#screen-motivation'));
+    mountInsights($('#screen-insights'));
+    mountWidgets({ tasks: $('#w-tasks'), events: $('#w-events'), goals: $('#w-goals'), notes: $('#w-notes') });
     mountHero($('#home-hero'));
     startHaptics();
     $('#home-orbital').innerHTML = orbital(72, 'mini');
-    $('#shell').querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
+    $('#shell').querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { go(b.dataset.go); if (b.dataset.pane) document.dispatchEvent(new CustomEvent('orbit:track-pane', { detail: b.dataset.pane })); }; });
+    $('#shell').querySelectorAll('[data-back]').forEach((b) => { b.onclick = () => go('home'); });
+    $('#quick-fab').onclick = openQuick;
+    const offline = () => { $('#offline-bar').hidden = navigator.onLine !== false; };
+    window.addEventListener('online', offline);
+    window.addEventListener('offline', offline);
+    offline();
+    const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (App && App.addListener) App.addListener('backButton', makeBackHandler({ doc: document, getCurrent, go, exit: () => App.exitApp && App.exitApp() }));
     const hs = $('#home-sync'); hs.setAttribute('data-sync', ''); bindBadges($('#shell'));
     startSync();
   } else { syncNow(); }
@@ -81,7 +98,7 @@ async function boot() {
   enterApp(sess, state === 'offline');
 }
 
-$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 3E';
+$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 4A';
 $('#btn-signout').onclick = async () => {
   await syncNow();
   if ((await pendingCount()) > 0 && !(await confirmDialog('Some changes have not synced yet. Signing out will discard them from this phone.', 'Sign out anyway'))) return;

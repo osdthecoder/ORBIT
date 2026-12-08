@@ -1,4 +1,4 @@
--- ORBIT database schema (Stage 3E: adds trackers). Run in Supabase: SQL Editor > New query > paste > Run.
+-- ORBIT database schema (Stage 4A: adds tasks.completed_at). Run in Supabase: SQL Editor > New query > paste > Run.
 -- Safe to run again: it only adds what is missing and refreshes the security policies.
 -- Every table has owner-only Row Level Security and no access for the anon role.
 -- No foreign keys between tables on purpose: the app syncs offline changes in any order,
@@ -32,6 +32,8 @@ create table if not exists public.tasks (
 );
 -- Stage 3B: tasks can belong to a goal
 alter table public.tasks add column if not exists goal_id uuid;
+-- Stage 4A: when a task was completed (powers Insights)
+alter table public.tasks add column if not exists completed_at timestamptz;
 
 create table if not exists public.events (
   id uuid primary key,

@@ -4,7 +4,8 @@ import { repo } from '../../core/repo.js';
 import { onStatus } from '../../core/sync.js';
 import { confirmDialog } from '../../ui/confirm.js';
 import { bindBadges } from '../../ui/sync-badge.js';
-import { orbital } from '../../ui/orbital.js';
+import { skeleton } from '../../ui/skeleton.js';
+import { toggleDone } from '../tasks/actions.js';
 import { eventsOn, tasksDueOn, validateEvent, duplicateOf, upcoming } from './logic.js';
 
 const CATS = ['Work', 'Study', 'Personal'];
@@ -18,6 +19,7 @@ export async function mountPlanner(el) {
   onStatus((s) => { if (s === 'synced') refresh(); });
   document.addEventListener('orbit:data', (e) => { if (['events', 'tasks'].includes(e.detail)) refresh(); });
   document.addEventListener('orbit:reset', () => { draft = null; view = 'day'; cursor = today(); refresh(); });
+  document.addEventListener('orbit:quick', (e) => { if (e.detail === 'event') openEditor({ title: '', description: '', category: 'Personal', start_date: cursor, start_time: '', end_date: '', end_time: '', task_id: null }); });
   await refresh();
 }
 
@@ -73,7 +75,7 @@ function monthView() {
 }
 
 function render() {
-  if (!loaded) { root.innerHTML = `<div class="empty">${orbital(56, 'loader')}</div>`; return; }
+  if (!loaded) { root.innerHTML = skeleton(3); return; }
   const seg = (v, l) => `<button class="chip ${view === v ? 'is-selected' : ''}" data-view="${v}">${l}</button>`;
   root.innerHTML =
     '<header class="screen-header row-between"><h1>Planner</h1><span data-sync></span></header>' +
@@ -87,7 +89,7 @@ function render() {
   $('[data-next]', root).onclick = () => move(1);
   $('[data-today]', root).onclick = () => { cursor = today(); render(); };
   root.querySelectorAll('[data-day]').forEach((b) => { b.onclick = () => { cursor = b.dataset.day; view = 'day'; render(); }; });
-  root.querySelectorAll('[data-tdone]').forEach((b) => { b.onclick = async () => { const t = tasks.find((x) => x.id === b.dataset.tdone); await taskRepo.save({ ...t, done: !t.done }); }; });
+  root.querySelectorAll('[data-tdone]').forEach((b) => { b.onclick = async () => { const t = tasks.find((x) => x.id === b.dataset.tdone); await toggleDone(taskRepo, t); }; });
   root.querySelectorAll('[data-edit]').forEach((b) => { b.onclick = () => openEditor(events.find((e) => e.id === b.dataset.edit)); });
   $('[data-new]', root).onclick = () => openEditor({ title: '', description: '', category: 'Personal', start_date: cursor, start_time: '', end_date: '', end_time: '', task_id: null });
 }

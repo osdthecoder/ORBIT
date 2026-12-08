@@ -4,7 +4,7 @@ import { go } from '../../core/router.js';
 import { onStatus } from '../../core/sync.js';
 import { confirmDialog } from '../../ui/confirm.js';
 import { bindBadges } from '../../ui/sync-badge.js';
-import { orbital } from '../../ui/orbital.js';
+import { skeleton } from '../../ui/skeleton.js';
 import { safePhoto, pickPrimary, validate } from './logic.js';
 import { resizeToDataUrl } from './photo.js';
 
@@ -30,7 +30,7 @@ async function refresh(force = false) {
 function render(force = false) {
   const el = document.activeElement;
   if (!force && (openId || creating) && root.contains(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
-  if (!loaded) { root.innerHTML = `<div class="empty">${orbital(56, 'loader')}</div>`; return; }
+  if (!loaded) { root.innerHTML = skeleton(3); return; }
   if (creating) return renderForm({ title: '', message: '', photo: '', goal_id: null, is_primary: !items.length });
   const m = openId && items.find((x) => x.id === openId);
   if (m) return renderForm(m);

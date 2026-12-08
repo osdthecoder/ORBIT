@@ -3,6 +3,8 @@ import { repo, uuid } from '../../core/repo.js';
 import { onStatus } from '../../core/sync.js';
 import { confirmDialog } from '../../ui/confirm.js';
 import { bindBadges } from '../../ui/sync-badge.js';
+import { toast } from '../../ui/toast.js';
+import { toggleDone, withDone } from './actions.js';
 
 const CATS = ['Work', 'Study', 'Personal'];
 const PRI = ['low', 'medium', 'high'];
@@ -15,6 +17,7 @@ export async function mountTasks(el) {
   onStatus((s) => { if (s === 'synced') refresh(); });
   document.addEventListener('orbit:data', (e) => { if (['goals', 'events', 'tasks'].includes(e.detail)) refresh(); });
   document.addEventListener('orbit:reset', () => { openId = null; adding = false; refresh(); });
+  document.addEventListener('orbit:quick', (e) => { if (e.detail === 'task') { adding = true; render(); const i = $('[data-n=title]', root); if (i) i.focus(); } });
   await refresh();
 }
 
@@ -25,13 +28,14 @@ async function refresh() {
 }
 const goalOpts = (cur) => `<option value="">No goal</option>${goals.map((g) => `<option value="${g.id}" ${g.id === cur ? 'selected' : ''}>${esc(g.title)}</option>`).join('')}`;
 
+const PBAR = { low: '\u25AE\u25AF\u25AF', medium: '\u25AE\u25AE\u25AF', high: '\u25AE\u25AE\u25AE' };
 const label = (p) => p[0].toUpperCase() + p.slice(1);
 const opts = (list, cur) => list.map((o) => `<option value="${o}" ${o === cur ? 'selected' : ''}>${label(o)}</option>`).join('');
 const chip = (attr, val, cur, text) => `<button class="chip ${val === cur ? 'is-selected' : ''}" data-${attr}="${val}">${text}</button>`;
 
 function visible() {
   return items
-    .filter((t) => (status === 'all' || (status === 'done') === t.done) && (cat === 'All' || t.category === cat) && (pri === 'any' || t.priority === pri))
+    .filter((t) => (status === 'all' || (status === 'overdue' ? !t.done && t.due_date && t.due_date < today() : (status === 'done') === t.done)) && (cat === 'All' || t.category === cat) && (pri === 'any' || t.priority === pri))
     .sort((a, b) => (a.done - b.done) || (a.due_date || '9999').localeCompare(b.due_date || '9999') || PRI.indexOf(b.priority) - PRI.indexOf(a.priority));
 }
 
@@ -39,7 +43,7 @@ function row(t) {
   const subs = t.subtasks || [];
   const overdue = !t.done && t.due_date && t.due_date < today();
   let html = `<div class="item ${t.done ? 'done' : ''}"><button class="check ${t.done ? 'on' : ''}" data-done="${t.id}" aria-label="Mark ${t.done ? 'not done' : 'done'}">${t.done ? '\u2713' : ''}</button>` +
-    `<button class="grow" data-open="${t.id}"><div class="t">${esc(t.title)}</div><div class="m">${label(t.priority)} \u00b7 ${esc(t.category)}${t.due_date ? ' \u00b7 ' + (overdue ? 'Overdue ' : 'Due ') + esc(t.due_date) : ''}${subs.length ? ` \u00b7 ${subs.filter((s) => s.done).length}/${subs.length} steps` : ''}${goalName(t) ? ' \u00b7 ' + esc(goalName(t)) : ''}</div></button></div>`;
+    `<button class="grow" data-open="${t.id}"><div class="t">${esc(t.title)}</div><div class="m"><span class="pri" aria-hidden="true">${PBAR[t.priority]}</span> ${label(t.priority)} \u00b7 ${esc(t.category)}${t.due_date ? ' \u00b7 ' + (overdue ? 'Overdue ' : 'Due ') + esc(t.due_date) : ''}${subs.length ? ` \u00b7 ${subs.filter((s) => s.done).length}/${subs.length} steps` : ''}${goalName(t) ? ' \u00b7 ' + esc(goalName(t)) : ''}</div></button></div>`;
   if (openId === t.id) {
     html += `<div class="stack" data-edit="${t.id}"><input class="input" data-f="title" maxlength="140" value="${esc(t.title)}" aria-label="Task title">` +
       `<div class="row"><select class="input" data-f="priority" aria-label="Priority">${opts(PRI, t.priority)}</select><select class="input" data-f="category" aria-label="Category">${opts(CATS, t.category)}</select></div>` +
@@ -56,7 +60,7 @@ function render() {
   const list = visible();
   root.innerHTML =
     '<header class="screen-header row-between"><h1>Tasks</h1><span data-sync></span></header>' +
-    `<div class="chips">${chip('status', 'pending', status, 'Pending')}${chip('status', 'done', status, 'Done')}${chip('status', 'all', status, 'All')}</div>` +
+    `<div class="chips">${chip('status', 'pending', status, 'Pending')}${chip('status', 'overdue', status, 'Overdue')}${chip('status', 'done', status, 'Done')}${chip('status', 'all', status, 'All')}</div>` +
     `<div class="chips">${['All', ...CATS].map((c) => chip('cat', c, cat, c)).join('')}</div>` +
     `<div class="chips">${['any', ...PRI].map((p) => chip('pri', p, pri, p === 'any' ? 'Any priority' : label(p))).join('')}</div>` +
     (adding ? `<div class="card stack" data-add><input class="input" data-n="title" maxlength="140" placeholder="What needs doing?" aria-label="New task"><div class="row"><select class="input" data-n="priority" aria-label="Priority">${opts(PRI, 'medium')}</select><select class="input" data-n="category" aria-label="Category">${opts(CATS, 'Personal')}</select></div><input class="input" type="date" data-n="due_date" aria-label="Due date"><select class="input" data-n="goal_id" aria-label="Goal">${goalOpts(null)}</select><div class="row"><button class="btn btn-primary" data-create>Add task</button><button class="btn btn-ghost" data-cancel>Cancel</button></div></div>` : '') +
@@ -84,7 +88,7 @@ function bind() {
     adding = false; await refresh();
   };
   root.querySelectorAll('[data-open]').forEach((b) => { b.onclick = () => { openId = openId === b.dataset.open ? null : b.dataset.open; render(); }; });
-  root.querySelectorAll('[data-done]').forEach((b) => { b.onclick = async () => { const t = find(b.dataset.done); await tasks.save({ ...t, done: !t.done }); await refresh(); }; });
+  root.querySelectorAll('[data-done]').forEach((b) => { b.onclick = async () => { const t = find(b.dataset.done); await toggleDone(tasks, t); await refresh(); if (!t.done) toast('Task completed', 'Undo', () => tasks.save(withDone(t, false))); }; });
   const ed = $('[data-edit]', root);
   if (!ed) return;
   const t = find(ed.dataset.edit);
