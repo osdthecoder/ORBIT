@@ -61,8 +61,7 @@ function render() {
   root.innerHTML =
     '<header class="screen-header row-between"><h1>Tasks</h1><span data-sync></span></header>' +
     `<div class="chips">${chip('status', 'pending', status, 'Pending')}${chip('status', 'overdue', status, 'Overdue')}${chip('status', 'done', status, 'Done')}${chip('status', 'all', status, 'All')}</div>` +
-    `<div class="chips">${['All', ...CATS].map((c) => chip('cat', c, cat, c)).join('')}</div>` +
-    `<div class="chips">${['any', ...PRI].map((p) => chip('pri', p, pri, p === 'any' ? 'Any priority' : label(p))).join('')}</div>` +
+    `<div class="chips">${['All', ...CATS].map((c) => chip('cat', c, cat, c)).join('')}<span class="sep" aria-hidden="true"></span>${['any', ...PRI].map((p) => chip('pri', p, pri, p === 'any' ? 'Any priority' : label(p))).join('')}</div>` +
     (adding ? `<div class="card stack" data-add><input class="input" data-n="title" maxlength="140" placeholder="What needs doing?" aria-label="New task"><div class="row"><select class="input" data-n="priority" aria-label="Priority">${opts(PRI, 'medium')}</select><select class="input" data-n="category" aria-label="Category">${opts(CATS, 'Personal')}</select></div><input class="input" type="date" data-n="due_date" aria-label="Due date"><select class="input" data-n="goal_id" aria-label="Goal">${goalOpts(null)}</select><div class="row"><button class="btn btn-primary" data-create>Add task</button><button class="btn btn-ghost" data-cancel>Cancel</button></div></div>` : '') +
     (list.length ? `<div class="card">${list.map(row).join('')}</div>`
       : `<div class="empty"><strong>${items.length ? 'Nothing here' : 'No tasks yet'}</strong>${items.length ? 'Change the filters to see more.' : 'Tap + to add your first task.'}</div>`) +

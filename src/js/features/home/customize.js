@@ -21,9 +21,10 @@ export function openCustomize(root) {
   const draw = () => {
     d.innerHTML = '<div class="dialog-box" role="dialog" aria-label="Customize Home"><h2>Customize Home</h2><div data-list></div><div class="row"><button class="btn btn-ghost" data-reset>Restore default</button><button class="btn btn-primary" data-done>Done</button></div></div>';
     d.querySelector('[data-list]').innerHTML = l.order.map((id, i) =>
-      `<div class="item"><div class="grow t">${NAMES[id]}</div><button class="chip" data-up="${id}" ${i === 0 ? 'disabled' : ''} aria-label="Move ${NAMES[id]} up">\u2191</button><button class="chip" data-down="${id}" ${i === l.order.length - 1 ? 'disabled' : ''} aria-label="Move ${NAMES[id]} down">\u2193</button>` +
+      `<div class="crow"><div class="t">${NAMES[id]}</div><div class="cctrl">` +
+      `<button class="chip sq" data-up="${id}" ${i === 0 ? 'disabled' : ''} aria-label="Move ${NAMES[id]} up">\u2191</button><button class="chip sq" data-down="${id}" ${i === l.order.length - 1 ? 'disabled' : ''} aria-label="Move ${NAMES[id]} down">\u2193</button>` +
       (SIZED.includes(id) ? `<button class="chip" data-size="${id}" aria-label="Widget size">${sizeOf(l, id) === 'l' ? 'Large' : 'Compact'}</button>` : '') +
-      `<button class="chip ${l.hidden.includes(id) ? '' : 'is-selected'}" data-vis="${id}">${l.hidden.includes(id) ? 'Hidden' : 'Shown'}</button></div>`).join('');
+      `<button class="chip grow ${l.hidden.includes(id) ? '' : 'is-selected'}" data-vis="${id}">${l.hidden.includes(id) ? 'Hidden' : 'Shown'}</button></div></div>`).join('');
     const commit = (n) => { l = n; store.set(KEY, l); applyLayout(root); draw(); };
     d.querySelectorAll('[data-up]').forEach((b) => { b.onclick = () => commit(move(l, b.dataset.up, -1)); });
     d.querySelectorAll('[data-down]').forEach((b) => { b.onclick = () => commit(move(l, b.dataset.down, 1)); });

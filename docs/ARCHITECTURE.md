@@ -65,3 +65,6 @@ Next: reminders and notifications (standard first, then voice recordings, then s
 - Home widgets: `home/layout.js` (order, hidden, sizes), `home/customize.js`, `home/widgets.js`. Insights: `features/insights`.
 - Database: one new column, `tasks.completed_at` (`supabase/migration-4a.sql`). No new tables, no second data layer.
 - Known limits: back button and the new `@capacitor/app` plugin are untested on a device; the in-app Reminders and Voice entries come with those stages.
+
+## Stage 4B
+Visual refresh only (CSS in `base.css`, small markup changes in `customize.js`, `tasks.js`, `habits.js`, `hero.js`). No database or data-layer changes.

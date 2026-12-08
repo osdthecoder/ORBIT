@@ -154,3 +154,49 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .card { box-shadow: var(--highlight), 0 6px 18px rgb(0 0 0 / 0.18); }
 .gate { background: var(--bg); }
 .gate.leaving { opacity: 0; transition: opacity 0.35s var(--ease); }
+
+/* ===== Stage 4B: visual refresh ===== */
+/* Glass cards with a soft sheen and a bright top edge */
+.card { background: linear-gradient(155deg, rgb(var(--light-rgb) / 0.07) 0%, rgb(var(--light-rgb) / 0.02) 42%, transparent 100%), var(--surface);
+  border-radius: var(--radius-m); padding: var(--space-4) calc(var(--space-4) + 2px); box-shadow: var(--highlight), 0 10px 28px rgb(0 0 0 / 0.22); }
+.screen-header h1 { font-size: 2rem; letter-spacing: -0.02em; }
+.home-head h1 { font-size: 2.05rem; line-height: 1.1; }
+.eyebrow { font-size: 0.7rem; }
+.home-sections > * { margin-bottom: var(--space-1); }
+
+/* Floating add button: smaller, glass-edged, clear of the bar */
+#quick-fab { width: 52px; height: 52px; font-size: 1.7rem; background: rgb(var(--light-rgb) / 0.92); border: 1px solid rgb(255 255 255 / 0.5);
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-4) + 14px); box-shadow: 0 8px 22px rgb(0 0 0 / 0.45); }
+#app { padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 96px); }
+
+/* Filter rows stay on one line and scroll sideways */
+.chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: calc(var(--space-4) * -1); margin-right: calc(var(--space-4) * -1); padding: 2px var(--space-4); }
+.chips::-webkit-scrollbar { display: none; }
+.chips .chip { flex: none; }
+.chips.wrap { flex-wrap: wrap; overflow: visible; margin-left: 0; margin-right: 0; padding: 0; }
+.chips .sep { flex: none; width: 1px; align-self: stretch; margin: 6px 2px; background: var(--border-strong); }
+
+/* Premium empty states: a soft ring above the message */
+.empty { padding: var(--space-6) var(--space-4); }
+.empty::before { content: ""; display: block; width: 68px; height: 68px; margin: 0 auto var(--space-4); border-radius: 50%;
+  border: 1px solid var(--border-strong); background: radial-gradient(circle at 50% 38%, rgb(var(--light-rgb) / 0.16), transparent 62%), var(--surface-2);
+  box-shadow: 0 0 0 8px rgb(var(--light-rgb) / 0.03); }
+.empty strong { font-size: 1.1rem; }
+
+/* Widgets: quieter titles, pill links */
+.widget h2 { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.widget .link { padding: 6px 14px; min-height: 0; border: 1px solid var(--border-strong); border-radius: 999px; text-decoration: none; color: var(--text); }
+.widget > .m:first-of-type, .widget .row-between + .m { font-size: 1rem; color: var(--text); margin-bottom: var(--space-2); }
+.pill { display: inline-block; margin-top: var(--space-3); padding: 8px 16px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-weight: 700; font-size: 0.85rem; }
+.hero-empty .ico { margin-bottom: var(--space-3); }
+
+/* Customize Home sheet: scrolls, keeps its buttons in view, rows never squeeze the names */
+.dialog { padding: var(--space-4); }
+.dialog-box { max-height: 86vh; overflow-y: auto; width: 100%; }
+.dialog-box > .row { position: sticky; bottom: calc(var(--space-5) * -1); margin: var(--space-4) calc(var(--space-5) * -1) calc(var(--space-5) * -1); padding: var(--space-3) var(--space-5) var(--space-4); background: var(--surface-solid); border-top: 1px solid var(--border); }
+.crow { padding: var(--space-3) 0; border-top: 1px solid var(--border); }
+.crow:first-child { border-top: 0; }
+.cctrl { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.cctrl .chip { justify-content: center; }
+.cctrl .grow { flex: 1; }
+.chip.sq { width: 44px; padding: 0; }

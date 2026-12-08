@@ -106,7 +106,7 @@ function renderForm(h) {
     field('place_time', 'Where and when', '7:30 am at my desk', h.place_time) +
     field('tiny_version', 'Tiny version (2 minutes)', 'Read one page', h.tiny_version, 'Makes it easy. Use it on bad days so you never miss twice.') +
     field('reward', 'Reward', 'Tick it and enjoy my coffee', h.reward, 'Makes it satisfying.') +
-    `<div><div class="m">Days</div><div class="chips" data-days>${ALL_DAYS.map((d) => `<button type="button" class="chip ${h.days.includes(d) ? 'is-selected' : ''}" data-day="${d}">${DAY_LABELS[d]}</button>`).join('')}</div></div>` +
+    `<div><div class="m">Days</div><div class="chips wrap" data-days>${ALL_DAYS.map((d) => `<button type="button" class="chip ${h.days.includes(d) ? 'is-selected' : ''}" data-day="${d}">${DAY_LABELS[d]}</button>`).join('')}</div></div>` +
     `<div><div class="m">Challenge length</div><div class="chips"><button type="button" class="chip ${h.target_days === 21 ? 'is-selected' : ''}" data-target="21">21 days</button><button type="button" class="chip ${h.target_days === 66 ? 'is-selected' : ''}" data-target="66">66 days</button></div><small class="m">21 days is a strong first milestone. A 2009 study found habits took about 66 days on average (anywhere from 18 to 254), so a missed day never resets your progress here.</small></div>` +
     '<p class="msg" role="alert" hidden></p>' +
     `<div class="row"><button class="btn btn-primary" data-save>${isNew ? 'Start my challenge' : 'Save changes'}</button>${isNew ? '' : `<button class="btn btn-ghost" data-arch>${h.status === 'active' ? 'Archive' : 'Restore'}</button><button class="btn btn-ghost" data-del>Delete</button>`}</div></div>`;

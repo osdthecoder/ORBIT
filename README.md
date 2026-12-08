@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 4A** (Royal Charcoal glass redesign; includes everything from Stages 1 to 3E): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 4B** (Royal Charcoal glass redesign plus a visual refresh; includes everything from Stages 1 to 4A): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -30,6 +30,14 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 
 ## Before testing Stage 4A: one small database change
 This stage adds one column (`completed_at` on tasks, used by Insights). Either run the whole `supabase/schema.sql` again (safe, adds only what is missing) or run just `supabase/migration-4a.sql`: Supabase > SQL Editor > New query > paste > Run. Nothing is dropped. Until you run it, syncing a completed task shows Failed (nothing is lost; it retries after the SQL has run).
+
+## Stage 4B: what changed since 4A (no database change, no new SQL)
+- Customize Home: each widget is now a two-line row (name on top, buttons below), the sheet scrolls and its Restore default / Done buttons stay visible.
+- Glass cards have a soft sheen and a brighter top edge; bigger titles; widget titles are quiet labels with pill links.
+- The + button is smaller and sits higher so it covers less.
+- Filter rows (Tasks and others) stay on one line and scroll sideways; Tasks now has two filter rows instead of three.
+- Empty states have a soft ring above the message; the empty motivation card has an "Add yours" button.
+- The orbit animation is unchanged.
 
 ## Testing Stage 4A on your phone
 1. **Look:** a dark charcoal app with frosted glass cards, a floating bottom bar with Home, Notes, Tasks, Planner and Insights, and the same orbit animation in grey tones.
