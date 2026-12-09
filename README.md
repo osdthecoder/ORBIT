@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 4C** (darker theme, your own background, glass everywhere, motivation fix; includes everything from Stages 1 to 4B): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 4D** (private encrypted vault; includes everything from Stages 1 to 4C): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -30,6 +30,19 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 
 ## Before testing Stage 4A: one small database change
 This stage adds one column (`completed_at` on tasks, used by Insights). Either run the whole `supabase/schema.sql` again (safe, adds only what is missing) or run just `supabase/migration-4a.sql`: Supabase > SQL Editor > New query > paste > Run. Nothing is dropped. Until you run it, syncing a completed task shows Failed (nothing is lost; it retries after the SQL has run).
+
+## Stage 4D: private vault (needs one SQL run)
+Run the full `supabase/schema.sql` again in Supabase (SQL Editor > New query > paste > Run). It is safe to run again and adds two tables, `vault_meta` and `vault_items`. Check Table Editor afterwards for 12 tables.
+
+**Using the vault:** Home > All features > Vault.
+1. First time: choose a password (8+ characters, a letter and a number) and repeat it. **ORBIT cannot recover it.** If you forget it, the only option is Reset vault, which deletes everything in it.
+2. Tap Write for a private note or Add image for a picture (with a caption). Save. Tap an item to open or delete it.
+3. Tap Lock when done. It also locks by itself when you leave the app or after 2 minutes without use.
+4. Five wrong passwords make you wait 30 seconds, then longer.
+
+**How it protects you:** everything is encrypted on your phone (AES-256) with a key made from your password (PBKDF2). The password and key are never saved or sent. Supabase only ever stores scrambled text. A second phone opens the same vault with the same password after it has synced.
+
+**Not in this part:** voice notes (they need microphone permission in the Android build, so they come with voice reminders) and changing the password (for now, reset the vault to use a new one).
 
 ## Stage 4C: what changed since 4B (no database change, no new SQL)
 - **Motivation fix:** the Motivation screen now has a visible "Add photo and words" button, the + menu has "Add motivation", and tapping the empty motivation card on Home opens the new-motivation form, where you choose your photo.

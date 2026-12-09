@@ -159,3 +159,7 @@ button.tile:active { transform: scale(0.95); }
 .pri { letter-spacing: -0.15em; font-size: 0.7rem; }
 .insight-note { margin-top: var(--space-3); text-align: center; }
 .screen > .seg + .card, .screen > .seg + .empty { margin-top: var(--space-3); }
+
+/* Vault */
+.lock-ico { width: 64px; height: 64px; margin: 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border-strong); }
+.lock-ico svg { width: 28px; height: 28px; fill: none; stroke: var(--text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

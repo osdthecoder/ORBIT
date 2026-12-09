@@ -1,4 +1,4 @@
--- ORBIT database schema (Stage 4A: adds tasks.completed_at). Run in Supabase: SQL Editor > New query > paste > Run.
+-- ORBIT database schema (Stage 4D: adds the encrypted vault). Run in Supabase: SQL Editor > New query > paste > Run.
 -- Safe to run again: it only adds what is missing and refreshes the security policies.
 -- Every table has owner-only Row Level Security and no access for the anon role.
 -- No foreign keys between tables on purpose: the app syncs offline changes in any order,
@@ -151,10 +151,34 @@ create table if not exists public.tracker_entries (
   deleted_at timestamptz
 );
 
+-- Private vault. Everything the app puts in these tables is already encrypted on the phone:
+-- the database only ever sees scrambled text. The password and key never leave the phone.
+create table if not exists public.vault_meta (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  salt text not null,
+  verifier text not null,
+  iterations integer not null default 210000,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
+create table if not exists public.vault_items (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  kind text not null check (kind in ('text','image')),
+  title_enc text not null default '',
+  body_enc text not null default '' check (length(body_enc) <= 700000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
 do $$
 declare t text;
 begin
-  foreach t in array array['notes','tasks','events','goals','milestones','habits','habit_logs','motivations','trackers','tracker_entries'] loop
+  foreach t in array array['notes','tasks','events','goals','milestones','habits','habit_logs','motivations','trackers','tracker_entries','vault_meta','vault_items'] loop
     execute format('create index if not exists %I on public.%I (user_id, updated_at)', t || '_user_updated', t);
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon', t);

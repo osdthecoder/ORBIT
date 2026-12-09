@@ -73,3 +73,8 @@ Visual refresh only (CSS in `base.css`, small markup changes in `customize.js`, 
 - `features/appearance`: preferences (darkness, glass, background), pure rules in `logic.js`, applying to the page in `apply.js`, picture shrinking and one-time softening in `image.js`. Stored on the device only (not synced). The background is a fixed layer behind the app with a dim layer on top; softening is baked into the picture when chosen, so there is no live blur cost.
 - Darkness levels are token overrides in `tokens.css` (`html[data-dark]`); glass blur strength is `--glass-blur`.
 - Motivation: added `orbit:quick` action `motivation`, a visible Add button, and Home card opens the form directly.
+
+## Stage 4D (private vault)
+- `features/vault/crypto.js`: PBKDF2-SHA256 (210,000 iterations) derives an AES-256-GCM key from the password; each value gets a random IV; a verifier string proves the password. `logic.js`: password rules and wrong-guess delays. `vault.js`: UI. The key lives in memory only and is dropped on lock, on leaving the app, and after 2 minutes idle.
+- Tables `vault_meta` (salt, verifier, iterations) and `vault_items` (kind, encrypted title and body) sync through the normal outbox with owner-only Row Level Security. The server never sees plaintext or the password. IndexedDB also holds only encrypted values.
+- Risks and limits: a forgotten password is unrecoverable by design; creating a vault on two phones before either has synced could produce two different vaults (the screen syncs first and reuses an existing one); changing the password is not built yet.
