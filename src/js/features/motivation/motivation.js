@@ -17,6 +17,7 @@ export async function mountMotivation(el) {
   onStatus((s) => { if (s === 'synced') refresh(); });
   document.addEventListener('orbit:data', (e) => { if (e.detail === 'motivations' || e.detail === 'goals') refresh(); });
   document.addEventListener('orbit:reset', () => { openId = null; creating = false; refresh(true); });
+  document.addEventListener('orbit:quick', (e) => { if (e.detail === 'motivation') { openId = null; creating = true; render(true); } });
   await refresh();
 }
 
@@ -41,6 +42,7 @@ function renderList() {
   const primary = pickPrimary(items);
   root.innerHTML =
     '<header class="screen-header row-between"><div><button class="link" data-back>\u2039 Home</button><h1>Motivation</h1></div><span data-sync></span></header>' +
+    '<button class="btn btn-primary btn-block" data-add>Add photo and words</button>' +
     (items.length ? items.map((m) => {
       const p = safePhoto(m.photo);
       return `<button class="card mot-card" data-open="${m.id}">${p ? `<img class="mot-thumb" src="${p}" alt="">` : '<div class="mot-thumb mot-empty" aria-hidden="true"></div>'}<div class="mot-body"><div class="t">${esc(m.title || 'My motivation')}${primary && primary.id === m.id ? '<span class="tag">On Home</span>' : ''}</div><div class="m">${esc((m.message || '').slice(0, 110))}</div></div></button>`;
@@ -50,6 +52,7 @@ function renderList() {
   bindBadges(root);
   $('[data-back]', root).onclick = () => go('home');
   $('[data-new]', root).onclick = () => { creating = true; render(true); };
+  root.querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => { creating = true; render(true); }; });
   root.querySelectorAll('[data-open]').forEach((b) => { b.onclick = () => { openId = b.dataset.open; render(true); }; });
 }
 

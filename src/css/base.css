@@ -200,3 +200,19 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .cctrl .chip { justify-content: center; }
 .cctrl .grow { flex: 1; }
 .chip.sq { width: 44px; padding: 0; }
+
+/* ===== Stage 4C: own background and glass on every surface ===== */
+#bg-layer { position: fixed; inset: 0; z-index: -2; display: none; background-size: cover; background-position: center; background-repeat: no-repeat; }
+#bg-dim { position: fixed; inset: 0; z-index: -1; display: none; background: rgb(var(--bg-rgb) / var(--bg-dim)); }
+html[data-bg="1"] #bg-layer, html[data-bg="1"] #bg-dim { display: block; }
+html[data-bg="1"] body::before { opacity: 0.5; }
+html[data-bg="1"] { --surface: rgb(var(--glass-rgb) / 0.34); --surface-2: rgb(var(--glass-rgb) / 0.4); }
+
+/* Every top-level surface frosts what is behind it. Nested pieces (tiles inside cards) skip the blur to stay fast. */
+.card, .tile-btn, .short, .qitem, .seg, .item .grow, .bottom-nav, .hero, .dialog-box, .qmenu-sheet, .toast, #offline-bar {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15); backdrop-filter: blur(var(--glass-blur)) saturate(1.15); }
+html[data-glass="off"] .card, html[data-glass="off"] .tile-btn, html[data-glass="off"] .short, html[data-glass="off"] .qitem, html[data-glass="off"] .seg,
+html[data-glass="off"] .item .grow, html[data-glass="off"] .hero, html[data-glass="off"] .toast, html[data-glass="off"] #offline-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dialog-box, .qmenu-sheet, .toast, #offline-bar { background: rgb(var(--glass-rgb) / 0.84); }
+.input { background: rgb(var(--bg-rgb) / 0.45); }
+.bg-prev { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-m); margin: var(--space-2) 0 var(--space-3); border: 1px solid var(--border-strong); }

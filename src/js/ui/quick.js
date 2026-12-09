@@ -8,6 +8,7 @@ export const ACTIONS = [
   { id: 'event', label: 'Create event', screen: 'planner', d: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
   { id: 'goal', label: 'Add goal', screen: 'goals', d: 'M5 21V4M5 4h11l-2 4 2 4H5' },
   { id: 'habit', label: 'New habit', screen: 'track', pane: 'habits', d: 'M3 12a9 9 0 0 1 15-6.7M21 12a9 9 0 0 1-15 6.7M18 3v4h-4M6 21v-4h4' },
+  { id: 'motivation', label: 'Add motivation', screen: 'motivation', d: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z' },
   { id: 'tracker', label: 'New tracker', screen: 'track', pane: 'trackers', d: 'M4 20V11M10 20V5M16 20v-7M22 20H2' },
 ];
 

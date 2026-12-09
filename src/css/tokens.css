@@ -58,3 +58,14 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --nav-height: 64px;
 }
+
+/* Darkness levels. Standard = the values above. The app starts on Darker. */
+html[data-dark="dark"] {
+  --bg: #141517; --bg-rgb: 20 21 23; --bg-sunken: #0E0F10; --glass-rgb: 58 59 63;
+  --surface-solid: #1F2023; --surface-2: rgb(72 74 78 / 0.42); --selected: #35363B; --core: #35363B; --primary-soft: rgb(60 62 66 / 0.6);
+}
+html[data-dark="black"] {
+  --bg: #050505; --bg-rgb: 5 5 5; --bg-sunken: #000000; --glass-rgb: 44 45 48;
+  --surface-solid: #111113; --surface-2: rgb(60 62 66 / 0.4); --selected: #2B2C30; --core: #2B2C30; --primary-soft: rgb(50 52 55 / 0.6);
+}
+:root { --glass-blur: 8px; --bg-dim: 0; }

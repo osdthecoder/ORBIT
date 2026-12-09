@@ -68,3 +68,8 @@ Next: reminders and notifications (standard first, then voice recordings, then s
 
 ## Stage 4B
 Visual refresh only (CSS in `base.css`, small markup changes in `customize.js`, `tasks.js`, `habits.js`, `hero.js`). No database or data-layer changes.
+
+## Stage 4C
+- `features/appearance`: preferences (darkness, glass, background), pure rules in `logic.js`, applying to the page in `apply.js`, picture shrinking and one-time softening in `image.js`. Stored on the device only (not synced). The background is a fixed layer behind the app with a dim layer on top; softening is baked into the picture when chosen, so there is no live blur cost.
+- Darkness levels are token overrides in `tokens.css` (`html[data-dark]`); glass blur strength is `--glass-blur`.
+- Motivation: added `orbit:quick` action `motivation`, a visible Add button, and Home card opens the form directly.

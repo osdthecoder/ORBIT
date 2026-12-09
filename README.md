@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 4B** (Royal Charcoal glass redesign plus a visual refresh; includes everything from Stages 1 to 4A): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 4C** (darker theme, your own background, glass everywhere, motivation fix; includes everything from Stages 1 to 4B): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -30,6 +30,13 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 
 ## Before testing Stage 4A: one small database change
 This stage adds one column (`completed_at` on tasks, used by Insights). Either run the whole `supabase/schema.sql` again (safe, adds only what is missing) or run just `supabase/migration-4a.sql`: Supabase > SQL Editor > New query > paste > Run. Nothing is dropped. Until you run it, syncing a completed task shows Failed (nothing is lost; it retries after the SQL has run).
+
+## Stage 4C: what changed since 4B (no database change, no new SQL)
+- **Motivation fix:** the Motivation screen now has a visible "Add photo and words" button, the + menu has "Add motivation", and tapping the empty motivation card on Home opens the new-motivation form, where you choose your photo.
+- **Darker:** the app starts on Darker. Profile > Appearance lets you pick Standard, Darker or Black (best for OLED screens).
+- **Your own background:** Profile > Appearance > Choose picture. Adjust Dim, and Softness (None, Soft, Strong). The picture is shrunk and stays on this phone only.
+- **Glass:** cards, tiles, menus, dialogs and the bar frost whatever is behind them. Profile > Appearance > Glass effect: Off, Light (default) or Full. Use Off if an older phone feels slow.
+- **Coming next, in parts:** (Part 2) a private vault unlocked with a password for writing and images; (Part 3) voice notes in the vault, together with voice reminders, because they need microphone permission in the Android build.
 
 ## Stage 4B: what changed since 4A (no database change, no new SQL)
 - Customize Home: each widget is now a two-line row (name on top, buttons below), the sheet scrolls and its Restore default / Done buttons stay visible.
