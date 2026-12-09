@@ -8,10 +8,11 @@ import { progress, health, HEALTH_LABEL } from '../goals/logic.js';
 import { eventsOn } from '../planner/logic.js';
 import { addDays, parse, localDay } from '../../core/dates.js';
 import { recentIds, sortRecent } from '../notes/recent.js';
+import { groups, complete, fireAt } from '../reminders/logic.js';
 import { loadLayout } from './customize.js';
 import { sizeOf } from './layout.js';
 
-const R = { tasks: repo('tasks'), events: repo('events'), goals: repo('goals'), ms: repo('milestones'), notes: repo('notes') };
+const R = { tasks: repo('tasks'), events: repo('events'), goals: repo('goals'), ms: repo('milestones'), notes: repo('notes'), reminders: repo('reminders') };
 const N = { s: 3, l: 6 };
 let roots;
 
@@ -32,8 +33,15 @@ const wire = (el) => el.querySelectorAll('[data-go]').forEach((b) => { b.onclick
 
 async function refresh() {
   const t = today();
-  const [tasks, events, goals, ms, notes] = await Promise.all(Object.values(R).map((x) => x.list()));
+  const [tasks, events, goals, ms, notes, reminders] = await Promise.all(Object.values(R).map((x) => x.list()));
   const lay = loadLayout();
+
+  if (!lay.hidden.includes('reminders') && roots.reminders) {
+    const now = Date.now(), g = groups(reminders, now), list = [...g.overdue, ...g.upcoming].slice(0, limit('reminders'));
+    roots.reminders.innerHTML = `<div class="card widget">${head('Upcoming reminders', 'All', 'reminders')}${list.map((x) => `<div class="wrow"><button class="check" data-w-rdone="${x.id}" aria-label="Mark reminder done"></button><button class="grow" data-go="reminders"><div class="t">${esc(x.title)}</div><div class="m">${g.overdue.includes(x) ? 'Overdue \u00b7 ' : ''}${esc(fireAt(x, now).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit', month: 'short', day: 'numeric' }))}</div></button></div>`).join('') || empty('No reminders. Tap + to set one.')}</div>`;
+    roots.reminders.querySelectorAll('[data-w-rdone]').forEach((b) => { b.onclick = async () => { const r = reminders.find((x) => x.id === b.dataset.wRdone); await R.reminders.save(complete(r, Date.now())); toast('Reminder done', 'Undo', () => R.reminders.save(r)); }; });
+    wire(roots.reminders);
+  }
 
   if (!lay.hidden.includes('tasks')) {
     const pending = tasks.filter((x) => !x.done).sort((a, b) => (a.due_date || '9999').localeCompare(b.due_date || '9999'));

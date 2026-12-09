@@ -1,7 +1,7 @@
 // Home layout: which widgets show, in what order, and how big. Pure functions plus a small saved preference.
-export const SECTIONS = ['shortcuts', 'hero', 'today', 'tasks', 'events', 'goals', 'notes', 'explore'];
-export const NAMES = { shortcuts: 'Notes and checklists', hero: 'My motivation', today: 'Today summary', tasks: 'My tasks', events: 'Upcoming events', goals: 'Goals progress', notes: 'Recent notes', explore: 'All features' };
-export const SIZED = ['tasks', 'events', 'goals', 'notes']; // widgets with a compact and a large size
+export const SECTIONS = ['shortcuts', 'hero', 'today', 'reminders', 'tasks', 'events', 'goals', 'notes', 'explore'];
+export const NAMES = { shortcuts: 'Notes and checklists', hero: 'My motivation', today: 'Today summary', reminders: 'Upcoming reminders', tasks: 'My tasks', events: 'Upcoming events', goals: 'Goals progress', notes: 'Recent notes', explore: 'All features' };
+export const SIZED = ['reminders', 'tasks', 'events', 'goals', 'notes']; // widgets with a compact and a large size
 const HIDDEN_BY_DEFAULT = ['goals', 'notes'];                // keep Home clean until the person turns these on
 
 export const defaultLayout = () => ({ order: [...SECTIONS], hidden: [...HIDDEN_BY_DEFAULT], sizes: {} });

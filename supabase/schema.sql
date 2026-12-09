@@ -1,4 +1,4 @@
--- ORBIT database schema (Stage 4D: adds the encrypted vault). Run in Supabase: SQL Editor > New query > paste > Run.
+-- ORBIT database schema (Stage 5A: adds reminders). Run in Supabase: SQL Editor > New query > paste > Run.
 -- Safe to run again: it only adds what is missing and refreshes the security policies.
 -- Every table has owner-only Row Level Security and no access for the anon role.
 -- No foreign keys between tables on purpose: the app syncs offline changes in any order,
@@ -175,10 +175,27 @@ create table if not exists public.vault_items (
   deleted_at timestamptz
 );
 
+-- Reminders. The phone schedules the actual notifications; this table keeps them in step across devices.
+create table if not exists public.reminders (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title text not null default '',
+  note text not null default '',
+  due_at timestamptz not null,
+  repeat text not null default 'none' check (repeat in ('none','daily','weekly','monthly')),
+  snoozed_until timestamptz,
+  done boolean not null default false,
+  done_at timestamptz,
+  last_done_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
 do $$
 declare t text;
 begin
-  foreach t in array array['notes','tasks','events','goals','milestones','habits','habit_logs','motivations','trackers','tracker_entries','vault_meta','vault_items'] loop
+  foreach t in array array['notes','tasks','events','goals','milestones','habits','habit_logs','motivations','trackers','tracker_entries','vault_meta','vault_items','reminders'] loop
     execute format('create index if not exists %I on public.%I (user_id, updated_at)', t || '_user_updated', t);
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon', t);

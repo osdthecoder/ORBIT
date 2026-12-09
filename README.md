@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 4D** (private encrypted vault; includes everything from Stages 1 to 4C): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 5A** (reminders and notifications; includes everything from Stages 1 to 4D): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -30,6 +30,22 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 
 ## Before testing Stage 4A: one small database change
 This stage adds one column (`completed_at` on tasks, used by Insights). Either run the whole `supabase/schema.sql` again (safe, adds only what is missing) or run just `supabase/migration-4a.sql`: Supabase > SQL Editor > New query > paste > Run. Nothing is dropped. Until you run it, syncing a completed task shows Failed (nothing is lost; it retries after the SQL has run).
+
+## Stage 5A: reminders and notifications
+**Three things to do, in this order**
+1. **Run the SQL.** Supabase > SQL Editor > paste the full `supabase/schema.sql` > Run (safe to run again). It adds the `reminders` table. Table Editor should then show 13 tables.
+2. **Replace the workflow file (recommended, once).** This stage adds an Android plugin and permissions, so the build has one new step. Open `.github/workflows/build-apk.yml` in your repo, tap the pencil, select all, paste the contents of the separate `build-apk.yml` file I gave you, commit. (The ZIP cannot update workflow files.) The build also has a backup way to add the permissions, but this step is the reliable one.
+3. **Upload `orbit-stage5a.zip`** (leave it zipped) and run Actions > Build APK. Install it. Profile should say "Stage 5A".
+
+**Test reminders on your phone**
+1. Home > Reminders (or + > Set reminder). Tap **Allow notifications** and accept.
+2. Tap **Send a test reminder in 10 seconds**, then close the app completely. A notification should appear.
+3. Create a real reminder 2 minutes ahead, close the app, wait. It should ring with Snooze and Done buttons.
+4. Try Repeat (daily, weekly, monthly), Snooze (10 min, 1 hour, tomorrow 9:00), Done (a repeating one moves to its next time), editing and rescheduling, the History tab, and the Upcoming reminders widget on Home (tick to complete, Undo).
+5. Restart the phone: your reminders should still ring.
+6. If a reminder arrives late: Android Settings > Apps > ORBIT > Alarms and reminders > allow, and set battery to Unrestricted. Some phones (Xiaomi, Oppo, Vivo, Realme, Samsung) stop background apps unless you allow this.
+
+**Voice reminders come next** (recording, uploading audio, scheduled playback). Reminders here are standard notifications with the default sound.
 
 ## Stage 4D: private vault (needs one SQL run)
 Run the full `supabase/schema.sql` again in Supabase (SQL Editor > New query > paste > Run). It is safe to run again and adds two tables, `vault_meta` and `vault_items`. Check Table Editor afterwards for 12 tables.

@@ -5,7 +5,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, isConfigured } from './config.js';
 import { store } from './storage.js';
 import * as session from '../features/auth/session.js';
 
-export const TABLES = ['notes', 'tasks', 'events', 'goals', 'milestones', 'habits', 'habit_logs', 'motivations', 'trackers', 'tracker_entries', 'vault_meta', 'vault_items'];
+export const TABLES = ['notes', 'tasks', 'events', 'goals', 'milestones', 'habits', 'habit_logs', 'motivations', 'trackers', 'tracker_entries', 'vault_meta', 'vault_items', 'reminders'];
 let status = 'local';
 let busy = false;
 let timer = null;

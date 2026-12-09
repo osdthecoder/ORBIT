@@ -5,6 +5,7 @@ const ico = (d) => `<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true
 export const ACTIONS = [
   { id: 'note', label: 'Create note', screen: 'notes', d: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6' },
   { id: 'task', label: 'Add task', screen: 'tasks', d: 'M5 4h14v16H5zM9 12l2 2 4-4' },
+  { id: 'reminder', label: 'Set reminder', screen: 'reminders', d: 'M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0' },
   { id: 'event', label: 'Create event', screen: 'planner', d: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
   { id: 'goal', label: 'Add goal', screen: 'goals', d: 'M5 21V4M5 4h11l-2 4 2 4H5' },
   { id: 'habit', label: 'New habit', screen: 'track', pane: 'habits', d: 'M3 12a9 9 0 0 1 15-6.7M21 12a9 9 0 0 1-15 6.7M18 3v4h-4M6 21v-4h4' },
