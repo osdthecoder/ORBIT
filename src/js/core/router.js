@@ -1,4 +1,4 @@
-const SCREENS = ['home', 'notes', 'tasks', 'planner', 'insights', 'track', 'profile', 'goals', 'motivation', 'vault', 'reminders'];
+const SCREENS = ['home', 'notes', 'tasks', 'planner', 'insights', 'track', 'profile', 'goals', 'motivation', 'vault', 'reminders', 'voice'];
 let showFn = () => {};
 export const go = (name) => showFn(name);
 export const getCurrent = () => current;

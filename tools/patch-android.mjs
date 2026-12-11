@@ -6,6 +6,8 @@ export const PERMISSIONS = [
   'android.permission.SCHEDULE_EXACT_ALARM',   // on-time reminders (Android 12+, the user can allow it)
   'android.permission.RECEIVE_BOOT_COMPLETED', // bring reminders back after a restart
   'android.permission.VIBRATE',
+  'android.permission.RECORD_AUDIO',           // recording voice notes (only when you tap Record)
+  'android.permission.MODIFY_AUDIO_SETTINGS',
 ];
 
 export function patchManifest(xml) {

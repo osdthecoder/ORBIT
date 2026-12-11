@@ -1,4 +1,4 @@
--- ORBIT database schema (Stage 5A: adds reminders). Run in Supabase: SQL Editor > New query > paste > Run.
+-- ORBIT database schema (Stage 5B: adds voice notes). Run in Supabase: SQL Editor > New query > paste > Run.
 -- Safe to run again: it only adds what is missing and refreshes the security policies.
 -- Every table has owner-only Row Level Security and no access for the anon role.
 -- No foreign keys between tables on purpose: the app syncs offline changes in any order,
@@ -192,10 +192,29 @@ create table if not exists public.reminders (
   deleted_at timestamptz
 );
 
+-- Voice notes: short recordings or uploaded audio, stored as text (base64). Keeps syncing simple and private.
+create table if not exists public.voice_notes (
+  id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text not null default '',
+  mime text not null default 'audio/webm',
+  duration_s integer not null default 0,
+  size_kb integer not null default 0,
+  audio text not null check (length(audio) <= 900000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+
+-- Stage 5B: a reminder can carry a voice note; the vault can hold voice notes (encrypted like everything in it)
+alter table public.reminders add column if not exists voice_id uuid;
+alter table public.vault_items drop constraint if exists vault_items_kind_check;
+alter table public.vault_items add constraint vault_items_kind_check check (kind in ('text','image','voice'));
+
 do $$
 declare t text;
 begin
-  foreach t in array array['notes','tasks','events','goals','milestones','habits','habit_logs','motivations','trackers','tracker_entries','vault_meta','vault_items','reminders'] loop
+  foreach t in array array['notes','tasks','events','goals','milestones','habits','habit_logs','motivations','trackers','tracker_entries','vault_meta','vault_items','reminders','voice_notes'] loop
     execute format('create index if not exists %I on public.%I (user_id, updated_at)', t || '_user_updated', t);
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon', t);

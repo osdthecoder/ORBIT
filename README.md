@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 5A** (reminders and notifications; includes everything from Stages 1 to 4D): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 5B** (voice notes; includes everything from Stages 1 to 5A): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -30,6 +30,21 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 
 ## Before testing Stage 4A: one small database change
 This stage adds one column (`completed_at` on tasks, used by Insights). Either run the whole `supabase/schema.sql` again (safe, adds only what is missing) or run just `supabase/migration-4a.sql`: Supabase > SQL Editor > New query > paste > Run. Nothing is dropped. Until you run it, syncing a completed task shows Failed (nothing is lost; it retries after the SQL has run).
+
+## Stage 5B: voice notes
+**Before testing:** run the full `supabase/schema.sql` again in Supabase (SQL Editor > paste > Run; safe to repeat). It adds the `voice_notes` table (Table Editor should show 14 tables), a voice link on reminders, and lets the vault hold voice notes. Then upload `orbit-stage5b.zip` (leave it zipped), run Actions > Build APK and install. Profile should say "Stage 5B". No workflow change is needed this time.
+
+**Try it** (Home > All features > Voice notes, or + > Record voice note)
+1. Tap **Record**. Android asks for microphone permission the first time: allow it. Nothing records until you tap Record. Try Pause, Resume and Stop, listen, then **Use this recording**. It stops by itself at 60 seconds.
+2. Tap **Upload audio** and pick an mp3, m4a, wav, ogg or aac file (up to about 650 KB, roughly a minute of voice).
+3. Tap a note to rename it, replace it (record again or pick a file) or delete it (confirmation appears).
+4. Reminders: create or edit a reminder and choose a **Voice message**. On the reminder, tap **Play voice message**. Tapping the reminder's notification opens the app and tries to play it.
+5. Vault: unlock it, tap **Record voice**, add a caption and save. It is encrypted like everything else in the vault.
+6. If the microphone is blocked: Android Settings > Apps > ORBIT > Permissions > Microphone.
+
+**What this part does not do yet:** a voice message does not play by itself from the notification while the app is closed. The notification rings normally; you tap it and the voice plays in the app. Playing the voice straight from the notification needs a custom Android component (next part, with a real-phone check).
+
+**Limits:** recordings are stored as text inside your private data (up to 60 seconds, about 650 KB for uploads, about 330 KB inside the vault), not as files. Longer audio would need Supabase file storage, which is a later improvement.
 
 ## Stage 5A: reminders and notifications
 **Three things to do, in this order**

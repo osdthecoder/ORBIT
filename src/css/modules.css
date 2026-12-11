@@ -168,3 +168,11 @@ button.tile:active { transform: scale(0.95); }
 .rem.overdue { border-color: var(--edge); }
 .rem .hname { padding: 0; }
 .rem .chips { margin-bottom: 0; }
+
+/* Voice */
+audio { width: 100%; height: 40px; margin-top: var(--space-2); }
+.voice-card .hname { padding: 0; }
+.rec-time { font-size: 2.4rem; font-weight: 700; text-align: center; letter-spacing: 0.02em; }
+.rec-time small { font-size: 1rem; color: var(--muted); font-weight: 400; }
+.rec-time.recording { animation: breathe-rec 1.6s ease-in-out infinite; }
+@keyframes breathe-rec { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }

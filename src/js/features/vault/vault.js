@@ -9,6 +9,8 @@ import { bindBadges } from '../../ui/sync-badge.js';
 import { skeleton } from '../../ui/skeleton.js';
 import { safePhoto } from '../motivation/logic.js';
 import { resizeToDataUrl } from '../motivation/photo.js';
+import { createRecorder } from '../voice/recorder.js';
+import { safeAudio, MAX_VAULT_AUDIO_CHARS, MAX_SECONDS } from '../voice/audio.js';
 import { createVault, unlockVault, encryptText, decryptText } from './crypto.js';
 import { passwordProblem, waitSeconds, snippet } from './logic.js';
 
@@ -115,12 +117,13 @@ function renderLocked() {
 function renderList() {
   touch();
   root.innerHTML = head('Private vault', '<button class="btn btn-ghost" data-lock>Lock</button>') +
-    '<div class="row"><button class="btn btn-primary" data-write>Write</button><button class="btn btn-ghost" data-img>Add image</button></div><input type="file" accept="image/*" data-file hidden>' + msgBox +
-    (rows.length ? rows.map((r) => `<button class="card mot-card" data-open="${r.id}">${r.kind === 'image' && safePhoto(r.body) ? `<img class="mot-thumb" src="${safePhoto(r.body)}" alt="">` : '<div class="mot-thumb mot-empty" aria-hidden="true"></div>'}<div class="mot-body"><div class="t">${esc(r.title || (r.kind === 'image' ? 'Picture' : 'Untitled'))}</div><div class="m">${r.kind === 'image' ? 'Picture' : esc(snippet(r.body))} \u00b7 ${fmt(r.updated_at)}</div></div></button>`).join('')
+    '<div class="row"><button class="btn btn-primary" data-write>Write</button><button class="btn btn-ghost" data-img>Add image</button><button class="btn btn-ghost" data-voice>Record voice</button></div><input type="file" accept="image/*" data-file hidden>' + msgBox +
+    (rows.length ? rows.map((r) => `<button class="card mot-card" data-open="${r.id}">${r.kind === 'image' && safePhoto(r.body) ? `<img class="mot-thumb" src="${safePhoto(r.body)}" alt="">` : '<div class="mot-thumb mot-empty" aria-hidden="true"></div>'}<div class="mot-body"><div class="t">${esc(r.title || (r.kind === 'image' ? 'Picture' : 'Untitled'))}</div><div class="m">${r.kind === 'image' ? 'Picture' : r.kind === 'voice' ? 'Voice note' : esc(snippet(r.body))} \u00b7 ${fmt(r.updated_at)}</div></div></button>`).join('')
       : '<div class="empty"><strong>Your vault is empty</strong>Write something private or add a picture. Only you can read it.</div>');
   bindBadges(root); back();
   $('[data-lock]', root).onclick = lock;
   $('[data-write]', root).onclick = () => { view = { kind: 'text', title: '', body: '' }; render(true); };
+  $('[data-voice]', root).onclick = () => { view = { kind: 'voice', title: '', body: '' }; render(true); };
   const file = $('[data-file]', root);
   $('[data-img]', root).onclick = () => file.click();
   file.onchange = async () => { try { view = { kind: 'image', title: '', body: await resizeToDataUrl(file.files[0]) }; render(true); } catch (e) { say(e.message); } };
@@ -129,19 +132,27 @@ function renderList() {
 
 function renderItem() {
   touch();
-  const v = view, isImg = v.kind === 'image';
+  const v = view, isImg = v.kind === 'image', isVoice = v.kind === 'voice';
+  if (isVoice && !v.body) {
+    root.innerHTML = '<header class="screen-header row-between"><div><button class="link" data-close>\u2039 Vault</button><h1>Voice note</h1></div><button class="btn btn-ghost" data-lock>Lock</button></header><div data-rec></div>';
+    $('[data-lock]', root).onclick = lock;
+    $('[data-close]', root).onclick = () => { view = null; render(true); };
+    createRecorder($('[data-rec]', root), { max: MAX_SECONDS, limit: MAX_VAULT_AUDIO_CHARS, onDone: (url) => { v.body = url; render(true); }, onCancel: () => { view = null; render(true); } });
+    return;
+  }
   root.innerHTML =
-    `<header class="screen-header row-between"><div><button class="link" data-close>\u2039 Vault</button><h1>${isImg ? 'Picture' : 'Private note'}</h1></div><button class="btn btn-ghost" data-lock>Lock</button></header><div class="stack">` +
+    `<header class="screen-header row-between"><div><button class="link" data-close>\u2039 Vault</button><h1>${isImg ? 'Picture' : isVoice ? 'Voice note' : 'Private note'}</h1></div><button class="btn btn-ghost" data-lock>Lock</button></header><div class="stack">` +
     (isImg && safePhoto(v.body) ? `<img class="mot-hero" src="${safePhoto(v.body)}" alt="Private picture">` : '') +
-    `<input class="input" data-title maxlength="80" placeholder="${isImg ? 'Caption' : 'Title'}" value="${esc(v.title)}">` +
-    (isImg ? '' : `<textarea class="input" data-body maxlength="5000" placeholder="Write privately\u2026">${esc(v.body)}</textarea>`) + msgBox +
+    (isVoice && safeAudio(v.body, MAX_VAULT_AUDIO_CHARS) ? `<audio controls preload="metadata" src="${safeAudio(v.body, MAX_VAULT_AUDIO_CHARS)}"></audio>` : '') +
+    `<input class="input" data-title maxlength="80" placeholder="${isImg || isVoice ? 'Caption' : 'Title'}" value="${esc(v.title)}">` +
+    (isImg || isVoice ? '' : `<textarea class="input" data-body maxlength="5000" placeholder="Write privately\u2026">${esc(v.body)}</textarea>`) + msgBox +
     `<div class="row"><button class="btn btn-primary" data-save>Save</button>${v.id ? '<button class="btn btn-ghost" data-del>Delete</button>' : ''}</div></div>`;
   $('[data-lock]', root).onclick = lock;
   $('[data-close]', root).onclick = () => { view = null; render(true); };
   let busy = false;
   $('[data-save]', root).onclick = async () => {
     if (busy) return;
-    const title = $('[data-title]', root).value.trim(), body = isImg ? v.body : $('[data-body]', root).value;
+    const title = $('[data-title]', root).value.trim(), body = isImg || isVoice ? v.body : $('[data-body]', root).value;
     if (!title && !body) return say('Write something first.');
     busy = true;
     await itemRepo.save({ ...(v.id ? { id: v.id } : {}), kind: v.kind, title_enc: await encryptText(key, title), body_enc: await encryptText(key, body) });

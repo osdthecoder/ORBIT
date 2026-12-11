@@ -84,3 +84,9 @@ Visual refresh only (CSS in `base.css`, small markup changes in `customize.js`, 
 - Android: `tools/patch-android.mjs` adds POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED and VIBRATE to the generated manifest. It runs from an npm hook (`capacitor:sync:after`) and as an explicit workflow step. The plugin's own boot receiver restores reminders after a restart.
 - Notification buttons (Snooze 10 min, Done) and notification taps are handled when the app receives the event; behaviour when the app was fully closed is best-effort and needs a real-device check.
 - Browser use: reminders are saved and listed, but nothing rings.
+
+## Stage 5B (voice notes)
+- `features/voice`: `audio.js` (pure: size limits, safe audio data URLs, recorder state machine, upload checks), `recorder.js` (MediaRecorder panel: record, pause, resume, stop, preview, 60 s limit, microphone released afterwards), `voice.js` (library screen: record, upload, rename, replace, delete). Table `voice_notes` (IndexedDB version 8); audio stored as base64 text so it syncs through the same outbox with Row Level Security.
+- Reminders gain `voice_id`; the reminder screen plays the attached note. The vault gains kind `voice` (audio is encrypted before it is stored).
+- The Android manifest patch now also adds RECORD_AUDIO and MODIFY_AUDIO_SETTINGS. Recording only starts from a tap on Record.
+- Next (5C): play the voice from the scheduled notification when the app is closed (custom native component).

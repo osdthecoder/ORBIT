@@ -8,8 +8,10 @@ import { bindBadges } from '../../ui/sync-badge.js';
 import { skeleton } from '../../ui/skeleton.js';
 import { REPEATS, REPEAT_LABEL, toParts, fromParts, groups, statusOf, fireAt, complete, snooze, reschedule, planSchedule, validate } from './logic.js';
 import * as native from './native.js';
+import { safeAudio } from '../voice/audio.js';
 
-const rRepo = repo('reminders');
+const rRepo = repo('reminders'), vRepo = repo('voice_notes');
+let voices = [], player = null, playingId = '';
 let root, items = [], tab = 'upcoming', draft = null, loaded = false, perm = 'unavailable', exact = null, timer = null, note = '';
 
 export async function mountReminders(el) {
@@ -18,7 +20,7 @@ export async function mountReminders(el) {
   await native.setup(handleAction);
   const again = () => { clearTimeout(timer); timer = setTimeout(reconcile, 300); };
   onStatus((s) => { if (s === 'synced') again(); });
-  document.addEventListener('orbit:data', (e) => { if (e.detail === 'reminders') refresh().then(again); });
+  document.addEventListener('orbit:data', (e) => { if (e.detail === 'reminders' || e.detail === 'voice_notes') refresh().then(again); });
   document.addEventListener('orbit:reset', async () => { draft = null; items = []; await native.applySchedule([]); refresh(); });
   document.addEventListener('orbit:quick', (e) => { if (e.detail === 'reminder') openEditor(blank()); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) reconcile(); });
@@ -28,7 +30,18 @@ export async function mountReminders(el) {
 
 const blank = () => { const d = new Date(Date.now() + 3600000); d.setMinutes(0, 0, 0); const p = toParts(d.toISOString()); return { title: '', note: '', date: p.date, time: p.time, repeat: 'none' }; };
 
-async function refresh() { items = await rRepo.list(); loaded = true; if (!draft) render(); }
+async function refresh() { [items, voices] = await Promise.all([rRepo.list(), vRepo.list()]); loaded = true; if (!draft) render(); }
+
+function playVoice(id, auto = false) {
+  const v = voices.find((x) => x.id === id), src = v && safeAudio(v.audio);
+  if (player) { player.pause(); player = null; }
+  if (playingId === id && !auto) { playingId = ''; return render(); }
+  if (!src) { toast('That voice message is not available.'); return; }
+  playingId = id; player = new Audio(src);
+  player.onended = () => { playingId = ''; player = null; if (!draft) render(); };
+  player.play().catch(() => { playingId = ''; toast('Tap Play voice message to listen'); });
+  if (!draft) render();
+}
 
 // Keep the phone's scheduled notifications in step with the reminders (runs on open, on every change, after sync).
 async function reconcile() {
@@ -40,7 +53,7 @@ async function reconcile() {
 
 async function handleAction({ action, rid }) {
   const r = rid && items.find((x) => x.id === rid);
-  if (action === 'tap') { go('reminders'); return; }
+  if (action === 'tap') { go('reminders'); const rr = rid && items.find((x) => x.id === rid); if (rr && rr.voice_id) setTimeout(() => playVoice(rr.voice_id, true), 500); return; }
   if (!r) return;
   if (action === 'snooze') { await rRepo.save(snooze(r, 10, Date.now())); toast('Snoozed for 10 minutes'); }
   if (action === 'done') { await rRepo.save(complete(r, Date.now())); toast('Reminder done'); }
@@ -48,11 +61,13 @@ async function handleAction({ action, rid }) {
 
 const when = (iso) => new Date(iso).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
+const voiceChip = (r, inline) => { const v = r.voice_id && voices.find((x) => x.id === r.voice_id); return v ? (inline ? '' : '<div class="chips wrap">') + `<button class="chip" data-play="${v.id}">${playingId === v.id ? 'Stop voice message' : 'Play voice message'}</button>` + (inline ? '' : '</div>') : ''; };
+
 function row(r, now) {
   const st = statusOf(r, now), at = fireAt(r, now);
   return `<div class="card rem ${st}"><div class="row-between"><button class="grow hname" data-edit="${r.id}"><div class="t">${esc(r.title)}</div><div class="m">${st === 'overdue' ? 'Was due ' : st === 'snoozed' ? 'Snoozed until ' : ''}${esc(when(at))}${r.repeat !== 'none' ? ' \u00b7 ' + REPEAT_LABEL[r.repeat] : ''}</div>${r.note ? `<div class="m">${esc(r.note)}</div>` : ''}</button>` +
     (r.done ? '' : `<button class="hcheck" data-rdone="${r.id}" aria-label="Mark done">\u2713</button>`) + '</div>' +
-    (r.done ? `<div class="m">Done ${esc(when(r.done_at))}</div>` : `<div class="chips wrap"><button class="chip" data-snz="${r.id}|10">Snooze 10 min</button><button class="chip" data-snz="${r.id}|60">1 hour</button><button class="chip" data-snz="${r.id}|tomorrow">Tomorrow 9:00</button></div>`) + '</div>';
+    (r.done ? `<div class="m">Done ${esc(when(r.done_at))}</div>${voiceChip(r)}` : `<div class="chips wrap">${voiceChip(r, true)}<button class="chip" data-snz="${r.id}|10">Snooze 10 min</button><button class="chip" data-snz="${r.id}|60">1 hour</button><button class="chip" data-snz="${r.id}|tomorrow">Tomorrow 9:00</button></div>`) + '</div>';
 }
 
 function render() {
@@ -75,6 +90,7 @@ function render() {
   bindBadges(root);
   $('[data-back]', root).onclick = () => go('home');
   $('[data-new]', root).onclick = () => openEditor(blank());
+  root.querySelectorAll('[data-play]').forEach((b) => { b.onclick = () => playVoice(b.dataset.play); });
   root.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; render(); }; });
   const by = (id) => items.find((x) => x.id === id);
   root.querySelectorAll('[data-edit]').forEach((b) => { b.onclick = () => { const r = by(b.dataset.edit), p = toParts(r.due_at); openEditor({ ...r, date: p.date, time: p.time }); }; });
@@ -98,6 +114,7 @@ function openEditor(d) {
     `<input class="input" data-f="title" maxlength="100" placeholder="Remind me to\u2026" value="${esc(d.title)}" aria-label="Title">` +
     `<textarea class="input short" data-f="note" maxlength="300" placeholder="Message (optional)" aria-label="Message">${esc(d.note)}</textarea>` +
     `<div class="row"><label class="field grow"><span>Date</span><input class="input" type="date" data-f="date" value="${esc(d.date)}"></label><label class="field grow"><span>Time</span><input class="input" type="time" data-f="time" value="${esc(d.time)}"></label></div>` +
+    `<label class="field"><span>Voice message (optional)</span><select class="input" data-f="voice_id"><option value="">None</option>${voices.map((v) => `<option value="${v.id}" ${v.id === d.voice_id ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select><small class="m">${voices.length ? 'Plays when you open the reminder.' : 'Record one in Voice notes first.'}</small></label>` +
     `<div><div class="m">Repeat</div><div class="chips wrap">${REPEATS.map((x) => `<button type="button" class="chip ${x === d.repeat ? 'is-selected' : ''}" data-rep="${x}">${REPEAT_LABEL[x]}</button>`).join('')}</div></div>` +
     '<p class="msg" role="alert" hidden></p>' +
     `<div class="row"><button class="btn btn-primary" data-save>Save</button>${d.id ? '<button class="btn btn-ghost" data-del>Delete</button>' : ''}</div></div>`;
@@ -113,7 +130,7 @@ function openEditor(d) {
     if (problem) return msg(problem);
     busy = true;
     const { date, time, ...rec } = draft;
-    const base = { ...rec, due_at: fromParts(date, time), repeat: draft.repeat, done: false, done_at: null, snoozed_until: null, last_done_at: rec.last_done_at || null };
+    const base = { ...rec, due_at: fromParts(date, time), repeat: draft.repeat, voice_id: draft.voice_id || null, done: false, done_at: null, snoozed_until: null, last_done_at: rec.last_done_at || null };
     await rRepo.save(d.id ? reschedule({ ...base }, base.due_at) : base);
     draft = null; busy = false; await refresh();
     if (perm !== 'granted' && perm !== 'unavailable') toast('Allow notifications so this can ring');
