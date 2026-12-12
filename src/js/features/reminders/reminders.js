@@ -6,12 +6,13 @@ import { confirmDialog } from '../../ui/confirm.js';
 import { toast } from '../../ui/toast.js';
 import { bindBadges } from '../../ui/sync-badge.js';
 import { skeleton } from '../../ui/skeleton.js';
-import { REPEATS, REPEAT_LABEL, toParts, fromParts, groups, statusOf, fireAt, complete, snooze, reschedule, planSchedule, validate } from './logic.js';
+import { REPEATS, REPEAT_LABEL, toParts, fromParts, groups, statusOf, fireAt, complete, snooze, reschedule, planSchedule, planVoiceAlarms, voiceFileName, validate } from './logic.js';
 import * as native from './native.js';
+import * as voiceNative from './voice-native.js';
 import { safeAudio } from '../voice/audio.js';
 
 const rRepo = repo('reminders'), vRepo = repo('voice_notes');
-let voices = [], player = null, playingId = '';
+let voiceState = null, voices = [], player = null, playingId = '';
 let root, items = [], tab = 'upcoming', draft = null, loaded = false, perm = 'unavailable', exact = null, timer = null, note = '';
 
 export async function mountReminders(el) {
@@ -24,6 +25,9 @@ export async function mountReminders(el) {
   document.addEventListener('orbit:reset', async () => { draft = null; items = []; await native.applySchedule([]); refresh(); });
   document.addEventListener('orbit:quick', (e) => { if (e.detail === 'reminder') openEditor(blank()); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) reconcile(); });
+  const stopPlayer = () => { if (player) { player.pause(); player = null; playingId = ''; if (!draft) render(); } };
+  document.addEventListener('orbit:stop-audio', stopPlayer);
+  document.addEventListener('orbit:other-audio', stopPlayer);
   await refresh();
   await reconcile();
 }
@@ -46,7 +50,10 @@ function playVoice(id, auto = false) {
 // Keep the phone's scheduled notifications in step with the reminders (runs on open, on every change, after sync).
 async function reconcile() {
   [perm, exact] = [await native.permission(), await native.exactAllowed()];
-  const res = await native.applySchedule(planSchedule(await rRepo.list(), Date.now()));
+  const all = await rRepo.list();
+  voices = await vRepo.list();
+  const res = await native.applySchedule(planSchedule(all, Date.now()));
+  voiceState = voiceNative.available() ? await voiceNative.syncVoice(planVoiceAlarms(all, voices, Date.now())) : null;
   note = res.ok ? '' : res.reason === 'unavailable' ? '' : 'Could not schedule notifications: ' + res.reason;
   if (!draft) render();
 }
@@ -77,15 +84,17 @@ function render() {
   const permCard = perm === 'unavailable' ? '<div class="notice">Notifications work in the Android app. In a browser, reminders are saved but will not ring.</div>'
     : perm !== 'granted' ? '<div class="card"><h2>Allow notifications</h2><p class="m">ORBIT needs permission to remind you when the app is closed.</p><div class="row"><button class="btn btn-primary" data-allow>Allow notifications</button></div></div>'
     : exact === false ? '<div class="card"><h2>Exact timing is off</h2><p class="m">Reminders may arrive a few minutes late. Allow "Alarms and reminders" for ORBIT to make them exact.</p><div class="row"><button class="btn btn-ghost" data-exact>Open setting</button></div></div>' : '';
+  const withVoice = items.filter((r) => !r.done && r.voice_id).length;
+  const voiceCard = voiceState && voiceState.ok ? (voiceState.exact === false ? '<div class="notice">Voice messages may play a few minutes late. Allow "Alarms and reminders" for ORBIT in Android settings for exact timing.</div>' : (withVoice ? `<p class="m voice-ok">Voice playback ready for ${voiceState.count} reminder${voiceState.count === 1 ? '' : 's'}.</p>` : '')) : voiceState ? `<p class="msg msg-error">Voice playback problem: ${esc(voiceState.reason)}</p>` : '';
   root.innerHTML =
     '<header class="screen-header row-between"><div><button class="link" data-back>\u2039 Home</button><h1>Reminders</h1></div><span data-sync></span></header>' + permCard +
-    (note ? `<p class="msg msg-error">${esc(note)}</p>` : '') +
+    (note ? `<p class="msg msg-error">${esc(note)}</p>` : '') + voiceCard +
     `<div class="seg"><button class="${tab === 'upcoming' ? 'is-selected' : ''}" data-tab="upcoming">Upcoming</button><button class="${tab === 'history' ? 'is-selected' : ''}" data-tab="history">History</button></div>` +
     (tab === 'upcoming'
       ? (g.overdue.length ? `<h2 class="section-title">Overdue</h2>${g.overdue.map((r) => row(r, now)).join('')}` : '') +
         (g.upcoming.length ? `<h2 class="section-title">Upcoming</h2>${g.upcoming.map((r) => row(r, now)).join('')}` : (g.overdue.length ? '' : '<div class="empty"><strong>No reminders</strong>Tap + and choose Set reminder.</div>'))
       : (g.history.length ? g.history.map((r) => row(r, now)).join('') : '<div class="empty"><strong>No history yet</strong>Completed reminders appear here.</div>')) +
-    (perm === 'granted' ? '<div class="row"><button class="btn btn-ghost" data-test>Send a test reminder in 10 seconds</button></div>' : '') +
+    (perm === 'granted' ? '<div class="row"><button class="btn btn-ghost" data-test>Send a test reminder in 10 seconds</button>' + (voiceState && voiceState.ok && voices.length ? '<button class="btn btn-ghost" data-test-voice>Test voice in 10 seconds</button>' : '') + '</div>' : '') +
     '<button class="fab" data-new aria-label="New reminder">+</button>';
   bindBadges(root);
   $('[data-back]', root).onclick = () => go('home');
@@ -104,6 +113,8 @@ function render() {
   });
   const allow = $('[data-allow]', root); if (allow) allow.onclick = async () => { perm = await native.requestPermission(); await reconcile(); };
   const ex = $('[data-exact]', root); if (ex) ex.onclick = () => native.openExactSettings();
+  const tv = $('[data-test-voice]', root);
+  if (tv) tv.onclick = async () => { const v = voices[0], a = v && safeAudio(v.audio); if (!a) return toast('Record a voice note first.'); const r = await voiceNative.testVoice(voiceFileName(v), a, 10); toast(r.ok ? 'Voice test in 10 seconds. You can close the app.' : 'Could not start: ' + r.reason); };
   const test = $('[data-test]', root); if (test) test.onclick = async () => { const r = await native.sendTest(10); toast(r.ok ? 'Test reminder coming in 10 seconds. You can close the app.' : 'Could not send: ' + r.reason); };
 }
 

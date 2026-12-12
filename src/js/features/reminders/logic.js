@@ -1,5 +1,6 @@
 // Reminder rules: when it fires next, snooze, done, history. Pure functions, no DOM and no Android code.
 import { ymd } from '../../core/dates.js';
+import { safeAudio } from '../voice/audio.js';
 
 export const REPEATS = ['none', 'daily', 'weekly', 'monthly'];
 export const REPEAT_LABEL = { none: 'Once', daily: 'Every day', weekly: 'Every week', monthly: 'Every month' };
@@ -78,4 +79,25 @@ export function validate(d) {
   if (!d.date) return 'Choose a date.';
   if (!d.time) return 'Choose a time.';
   return '';
+}
+
+// ---- Voice playback (runs on the phone even when the app is closed) ----
+const EXT = { webm: 'webm', ogg: 'ogg', mpeg: 'mp3', mp3: 'mp3', mp4: 'm4a', 'x-m4a': 'm4a', m4a: 'm4a', aac: 'm4a', wav: 'wav', 'x-wav': 'wav', wave: 'wav', '3gpp': '3gp', amr: 'amr', opus: 'ogg' };
+export const extFor = (mime) => EXT[String(mime || '').replace(/^audio\//, '').split(';')[0]] || 'bin';
+// A new file name whenever the recording changes, so a replaced recording is never played from an old file.
+export const voiceFileName = (v) => `${String(v.id).replace(/[^A-Za-z0-9-]/g, '')}-${Date.parse(v.updated_at) || 0}.${extFor(v.mime)}`;
+
+// Which reminders should also play a voice message, and the files those need.
+export function planVoiceAlarms(list, voices, nowMs) {
+  const byId = new Map(voices.map((v) => [v.id, v]));
+  const alarms = [], files = {};
+  for (const n of planSchedule(list, nowMs)) {
+    const r = list.find((x) => x.id === n.extra.rid), v = r && r.voice_id && byId.get(r.voice_id);
+    const audio = v && !v.deleted_at && safeAudio(v.audio);
+    if (!audio) continue;
+    const file = voiceFileName(v);
+    files[file] = audio;
+    alarms.push({ id: r.id, at: n.at.getTime(), file, title: r.title || 'Reminder', repeat: n.repeat, day: new Date(r.due_at).getDate() });
+  }
+  return { alarms, files };
 }

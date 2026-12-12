@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 5B** (voice notes; includes everything from Stages 1 to 5A): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 5C** (voice reminders that play when the app is closed, plus an audio fix; includes everything from Stages 1 to 5B): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -30,6 +30,20 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 
 ## Before testing Stage 4A: one small database change
 This stage adds one column (`completed_at` on tasks, used by Insights). Either run the whole `supabase/schema.sql` again (safe, adds only what is missing) or run just `supabase/migration-4a.sql`: Supabase > SQL Editor > New query > paste > Run. Nothing is dropped. Until you run it, syncing a completed task shows Failed (nothing is lost; it retries after the SQL has run).
+
+## Stage 5C: voice reminders that play when the app is closed
+**Fixed:** a voice note kept playing after you closed it or switched to another feature. Now every screen change, leaving the app and locking the vault stops all sound, and starting one recording pauses any other.
+
+**New:** a reminder with a voice message now plays that voice at the reminder time, even if ORBIT is closed. The normal notification still appears too.
+
+**Steps (no new SQL, no workflow change)**
+1. Upload `orbit-stage5c.zip` (leave it zipped), run Actions > Build APK, install. Profile should say "Stage 5C". This build adds ORBIT's own Android component, so the first build takes a little longer.
+2. **If the build fails** after this stage: in your repo open `tools/native-voice.on`, tap the three dots, Delete file, commit, and run the build again. That switches the new component off and you get Stage 5B behaviour (reminders ring, voice plays inside the app). Then send me the last lines of the red step.
+3. Test: make sure the phone's notification volume is up. Open Reminders: when a reminder has a voice message and notifications are allowed, you see "Voice playback ready for N reminders" and a **Test voice in 10 seconds** button. Tap it and close the app completely. After about 10 seconds the voice should play, with a small "Playing your voice message" notification.
+4. Then try a real one: create a reminder 2 minutes ahead with a voice message, close the app, wait. Also try repeating reminders, and a phone restart.
+5. If the voice is late: Android Settings > Apps > ORBIT > Alarms and reminders > allow, and battery > Unrestricted.
+
+**Limits to know:** the voice plays at notification volume, so a silenced phone or Do Not Disturb can mute it. Recordings are played by Android's own player; if a phone cannot play a particular uploaded format, you still get the normal notification (use a recording made in ORBIT, or an mp3/m4a). A monthly repeat scheduled for the 29th to 31st moves to the last day of shorter months.
 
 ## Stage 5B: voice notes
 **Before testing:** run the full `supabase/schema.sql` again in Supabase (SQL Editor > paste > Run; safe to repeat). It adds the `voice_notes` table (Table Editor should show 14 tables), a voice link on reminders, and lets the vault hold voice notes. Then upload `orbit-stage5b.zip` (leave it zipped), run Actions > Build APK and install. Profile should say "Stage 5B". No workflow change is needed this time.

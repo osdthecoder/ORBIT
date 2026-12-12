@@ -90,3 +90,9 @@ Visual refresh only (CSS in `base.css`, small markup changes in `customize.js`, 
 - Reminders gain `voice_id`; the reminder screen plays the attached note. The vault gains kind `voice` (audio is encrypted before it is stored).
 - The Android manifest patch now also adds RECORD_AUDIO and MODIFY_AUDIO_SETTINGS. Recording only starts from a tap on Record.
 - Next (5C): play the voice from the scheduled notification when the app is closed (custom native component).
+
+## Stage 5C (voice playback when closed, audio fix)
+- `ui/audio-guard.js`: pauses all `<audio>` on every screen change, when the app is hidden and when the vault locks; starting one player pauses the rest; the reminder player listens for the same events.
+- Native: `tools/android/*.java.txt` (VoiceAlarmPlugin, VoiceAlarmReceiver, VoiceBootReceiver, VoicePlayService, MainActivity) are copied into the generated Android project by `tools/patch-android.mjs`, which also adds the manifest components and permissions. Switch: `tools/native-voice.on` (delete the file to turn the component off).
+- Flow: reminders -> `planVoiceAlarms` (pure) -> `voice-native.js` writes each audio file into the app's private folder once, then `schedule` replaces all alarms (AlarmManager exact alarms; falls back to inexact if exact timing is not allowed). When an alarm fires the receiver starts a media-playback foreground service that plays the file and stops itself; repeating alarms schedule their own next time and a boot receiver restores alarms after a restart. The app also reschedules everything whenever reminders change or it returns to the foreground.
+- The Java was compiled against stand-ins for the Android classes to catch mistakes; real Android API behaviour must be confirmed on a device.

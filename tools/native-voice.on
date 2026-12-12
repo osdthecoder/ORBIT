@@ -1,0 +1,2 @@
+This file switches ORBIT's Android voice-playback component ON.
+If the Android build ever fails after Stage 5C, delete this file in GitHub (open it, tap the three dots, Delete file), commit, and run the build again. You then get the previous behaviour: reminders ring normally and voice messages play inside the app.

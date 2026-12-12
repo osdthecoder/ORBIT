@@ -13,6 +13,7 @@ import { makeBackHandler } from './ui/back.js';
 import { mountMotivation } from './features/motivation/motivation.js';
 import { mountHero } from './features/motivation/hero.js';
 import { startHaptics } from './ui/haptic.js';
+import { startAudioGuard } from './ui/audio-guard.js';
 import { mountVault } from './features/vault/vault.js';
 import { mountVoice } from './features/voice/voice.js';
 import { mountReminders } from './features/reminders/reminders.js';
@@ -78,6 +79,7 @@ function enterApp(sess, offline) {
     mountWidgets({ reminders: $('#w-reminders'), tasks: $('#w-tasks'), events: $('#w-events'), goals: $('#w-goals'), notes: $('#w-notes') });
     mountHero($('#home-hero'));
     startHaptics();
+    startAudioGuard();
     $('#home-orbital').innerHTML = orbital(72, 'mini');
     $('#shell').querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { go(b.dataset.go); if (b.dataset.pane) document.dispatchEvent(new CustomEvent('orbit:track-pane', { detail: b.dataset.pane })); }; });
     $('#shell').querySelectorAll('[data-back]').forEach((b) => { b.onclick = () => go('home'); });

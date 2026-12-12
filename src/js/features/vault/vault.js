@@ -9,6 +9,7 @@ import { bindBadges } from '../../ui/sync-badge.js';
 import { skeleton } from '../../ui/skeleton.js';
 import { safePhoto } from '../motivation/logic.js';
 import { resizeToDataUrl } from '../motivation/photo.js';
+import { stopAllAudio } from '../../ui/audio-guard.js';
 import { createRecorder } from '../voice/recorder.js';
 import { safeAudio, MAX_VAULT_AUDIO_CHARS, MAX_SECONDS } from '../voice/audio.js';
 import { createVault, unlockVault, encryptText, decryptText } from './crypto.js';
@@ -28,7 +29,7 @@ export async function mountVault(el) {
 }
 
 function touch() { clearTimeout(timer); if (key) timer = setTimeout(lock, AUTO_LOCK_MS); }
-export function lock() { key = null; view = null; rows = []; clearTimeout(timer); if (root) render(true); }
+export function lock() { stopAllAudio(); key = null; view = null; rows = []; clearTimeout(timer); if (root) render(true); }
 
 async function refresh() {
   meta = (await metaRepo.list())[0] || null;

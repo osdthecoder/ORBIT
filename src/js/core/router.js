@@ -3,6 +3,8 @@ let showFn = () => {};
 export const go = (name) => showFn(name);
 export const getCurrent = () => current;
 
+import { stopAllAudio } from '../ui/audio-guard.js';
+const stopAudio = () => stopAllAudio();
 const ORDER = ['home', 'notes', 'tasks', 'planner', 'insights'];
 let current = 'home';
 
@@ -13,6 +15,7 @@ export function initRouter() {
     if (!SCREENS.includes(name)) name = 'home';
     // Tabs slide in from the side they sit on; other screens rise in from the right.
     const dir = ORDER.indexOf(name) < ORDER.indexOf(current) && ORDER.includes(name) ? 'slide-l' : 'slide-r';
+    stopAudio();
     current = name;
     document.querySelectorAll('.screen').forEach((s) => {
       const on = s.id === 'screen-' + name;
