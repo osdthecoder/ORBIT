@@ -15,6 +15,7 @@ import { mountHero } from './features/motivation/hero.js';
 import { startHaptics } from './ui/haptic.js';
 import { startAudioGuard } from './ui/audio-guard.js';
 import { mountVault } from './features/vault/vault.js';
+import { mountBackup } from './features/backup/backup.js';
 import { mountVoice } from './features/voice/voice.js';
 import { mountReminders } from './features/reminders/reminders.js';
 import { applyAppearance } from './features/appearance/apply.js';
@@ -72,6 +73,7 @@ function enterApp(sess, offline) {
     mountToday($('#home-today'));
     mountMotivation($('#screen-motivation'));
     mountAppearance($('#appearance'));
+    mountBackup($('#backup'));
     mountVault($('#screen-vault'));
     mountReminders($('#screen-reminders'));
     mountVoice($('#screen-voice'));
@@ -110,7 +112,7 @@ async function boot() {
   enterApp(sess, state === 'offline');
 }
 
-$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 5B';
+$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 6A';
 $('#btn-signout').onclick = async () => {
   await syncNow();
   if ((await pendingCount()) > 0 && !(await confirmDialog('Some changes have not synced yet. Signing out will discard them from this phone.', 'Sign out anyway'))) return;

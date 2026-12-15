@@ -1,6 +1,6 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 5C** (voice reminders that play when the app is closed, plus an audio fix; includes everything from Stages 1 to 5B): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 6A** (backup, restore and sync panel; includes everything from Stages 1 to 5C): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
 
 ## Android-only setup (no PC needed)
 
@@ -30,6 +30,16 @@ GitHub's website cannot upload folders from a phone, so this project is delivere
 
 ## Before testing Stage 4A: one small database change
 This stage adds one column (`completed_at` on tasks, used by Insights). Either run the whole `supabase/schema.sql` again (safe, adds only what is missing) or run just `supabase/migration-4a.sql`: Supabase > SQL Editor > New query > paste > Run. Nothing is dropped. Until you run it, syncing a completed task shows Failed (nothing is lost; it retries after the SQL has run).
+
+## Stage 6A: your data (backup, restore, sync)
+No new SQL and no workflow change. Upload `orbit-stage6a.zip` (leave it zipped), run Actions > Build APK, install. Profile should say "Stage 6A". This build adds two small standard Capacitor plugins (Filesystem and Share) so a backup can be saved from Android.
+
+**Where:** Profile (the round button at the top right of Home) > **Your data**.
+- **Sync now:** shows whether everything is synced and how many changes are waiting, with a button to sync immediately.
+- **Export backup:** makes one file (`orbit-backup-DATE.json`) with all your notes, tasks, events, goals, habits, trackers, reminders, motivations, voice notes and your encrypted vault, then opens Android's share sheet: save it to Drive or Files, or send it to yourself. Deleted items are not included. The file contains your private text and pictures, so keep it safe. The vault inside is still encrypted with your vault password.
+- **Restore from backup:** pick a backup file. ORBIT checks it is a real ORBIT backup (anything else is refused and nothing changes), shows what it contains, and asks you to confirm. Items already on the phone are kept: only missing items are added, and older ones are updated. Restoring the same file twice changes nothing. Restored items sync to your account.
+
+**Test:** export a backup and save it. Add a test note. Restore the backup: the test note stays (nothing is deleted). Then sign out, sign back in, and restore: your data returns. Try restoring a random file (a photo or text file): it should be refused.
 
 ## Stage 5C: voice reminders that play when the app is closed
 **Fixed:** a voice note kept playing after you closed it or switched to another feature. Now every screen change, leaving the app and locking the vault stops all sound, and starting one recording pauses any other.

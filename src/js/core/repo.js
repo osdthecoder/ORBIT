@@ -6,6 +6,13 @@ export const uuid = () => (globalThis.crypto?.randomUUID
   ? crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 3) | 8).toString(16); }));
 
+// Stores a row exactly as given (keeping its id and times) and queues it for sync. Used when restoring a backup.
+export async function putRaw(table, rec) {
+  await db().put(table, rec);
+  await db().put('outbox', { id: table + ':' + rec.id, table, record_id: rec.id, payload: rec, ts: Date.now(), attempts: 0 });
+  if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('orbit:data', { detail: table }));
+}
+
 export function repo(table) {
   async function write(rec) {
     await db().put(table, rec);
