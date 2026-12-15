@@ -1,4 +1,5 @@
-// Adds the Android permissions reminders need to the generated AndroidManifest.xml. Safe to run any number of times.
+// Prepares the generated Android project: permissions for reminders and voice, plus ORBIT's own voice component.
+// Safe to run any number of times. If the voice files are missing it still adds the permissions and the build goes on without them.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -10,7 +11,6 @@ export const PERMISSIONS = [
   'android.permission.RECORD_AUDIO',           // recording voice notes (only when you tap Record)
   'android.permission.MODIFY_AUDIO_SETTINGS',
 ];
-
 export const NATIVE_PERMISSIONS = [
   'android.permission.FOREGROUND_SERVICE',                // play a voice message while the app is closed
   'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
@@ -48,6 +48,8 @@ export function patchManifest(xml, opts = {}) {
   return { xml: out, added };
 }
 
+export const missingTemplates = (root) => JAVA_FILES.filter((n) => !fs.existsSync(path.join(root, 'tools/android', n + '.java.txt')));
+
 // Copies ORBIT's Android voice component into the generated project (MainActivity registers it).
 export function installNative(root, pkg) {
   const dest = path.join(root, 'android/app/src/main/java', ...pkg.split('.'));
@@ -64,15 +66,20 @@ export function applyAll(root, native) {
   const manifest = path.join(root, 'android/app/src/main/AndroidManifest.xml');
   if (!fs.existsSync(manifest)) return { skipped: true };
   const cfg = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8'));
-  const installed = native ? installNative(root, cfg.appId) : [];
-  const { xml, added } = patchManifest(fs.readFileSync(manifest, 'utf8'), { native, pkg: cfg.appId });
+  const missing = native ? missingTemplates(root) : [];
+  const useNative = native && missing.length === 0;
+  const installed = useNative ? installNative(root, cfg.appId) : [];
+  const { xml, added } = patchManifest(fs.readFileSync(manifest, 'utf8'), { native: useNative, pkg: cfg.appId });
   fs.writeFileSync(manifest, xml);
-  return { skipped: false, added, installed };
+  return { skipped: false, added, installed, missing, useNative };
 }
 
 if (process.argv[1] && process.argv[1].endsWith('patch-android.mjs')) {
   const native = fs.existsSync('tools/native-voice.on');
   const r = applyAll('.', native);
   if (r.skipped) console.log('patch-android: no Android project yet, nothing to do');
-  else console.log('patch-android: voice component ' + (native ? 'ON' : 'OFF (tools/native-voice.on not found)') + '; ' + (r.added.length ? 'added ' + r.added.join(', ') : 'nothing new to add') + (r.installed.length ? '; installed ' + r.installed.join(', ') : ''));
+  else {
+    if (native && r.missing.length) console.log('patch-android: WARNING voice files are missing (' + r.missing.join(', ') + '). Building WITHOUT the voice component. Upload the fix ZIP to restore them.');
+    console.log('patch-android: voice component ' + (r.useNative ? 'ON' : 'OFF') + '; ' + (r.added.length ? 'added ' + r.added.join(', ') : 'nothing new to add') + (r.installed.length ? '; installed ' + r.installed.join(', ') : ''));
+  }
 }

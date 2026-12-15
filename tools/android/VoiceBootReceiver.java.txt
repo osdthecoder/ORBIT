@@ -1,0 +1,15 @@
+package __PACKAGE__;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+/** Brings voice reminders back after the phone restarts. */
+public class VoiceBootReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (intent != null && "android.intent.action.BOOT_COMPLETED".equals(intent.getAction())) {
+            VoiceAlarmPlugin.restore(context);
+        }
+    }
+}
