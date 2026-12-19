@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/screens.css">
   <link rel="stylesheet" href="css/modules.css">
   <link rel="stylesheet" href="css/orbit.css">
+  <link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
   <div id="bg-layer" aria-hidden="true"></div>
@@ -45,17 +46,23 @@
         <div data-sec="goals"><div id="w-goals"></div></div>
         <div data-sec="notes"><div id="w-notes"></div></div>
         <div data-sec="explore">
-          <h2 class="section-title">All features</h2>
+          <h2 class="section-title">Plan</h2>
+          <div class="grid">
+            <button class="tile-btn" data-go="planner"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></span><span>Planner</span></button>
+            <button class="tile-btn" data-go="reminders"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg></span><span>Reminders</span></button>
+            <button class="tile-btn" data-go="goals"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span>Goals</span></button>
+          </div>
+          <h2 class="section-title">Grow</h2>
           <div class="grid">
             <button class="tile-btn" data-go="track" data-pane="habits"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7M21 12a9 9 0 0 1-15 6.7M18 3v4h-4M6 21v-4h4"/></svg></span><span>Habits</span></button>
             <button class="tile-btn" data-go="track" data-pane="trackers"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span><span>Trackers</span></button>
-            <button class="tile-btn" data-go="goals"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><span>Goals</span></button>
             <button class="tile-btn" data-go="motivation"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span>Motivation</span></button>
-            <button class="tile-btn" data-go="planner"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></span><span>Planner</span></button>
-            <button class="tile-btn" data-go="reminders"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg></span><span>Reminders</span></button>
+          </div>
+          <h2 class="section-title">Tools</h2>
+          <div class="grid">
             <button class="tile-btn" data-go="voice"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></span><span>Voice notes</span></button>
             <button class="tile-btn" data-go="vault"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>Vault</span></button>
-            <button class="tile-btn" data-go="profile"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg></span><span>Profile</span></button>
+            <button class="tile-btn" data-go="insights"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></span><span>Insights</span></button>
           </div>
         </div>
       </div>
@@ -92,7 +99,8 @@
       <div class="card">
         <div class="acct"><div class="avatar" id="acct-avatar" aria-hidden="true">?</div><div><h2 id="acct-name">Your account</h2><p id="acct-email" class="muted"></p></div></div>
         <p id="acct-offline" class="muted" hidden>Offline: your session will refresh when you reconnect.</p>
-        <div class="row"><button class="btn btn-ghost" id="btn-signout">Sign out</button></div>
+        <p id="acct-why" class="muted">Signing in is optional. Add an account to back up your data and use ORBIT on more than one phone. Your existing notes and tasks will sync up.</p>
+        <div class="row"><button class="btn btn-primary" id="btn-signin" hidden>Sign in to sync</button><button class="btn btn-ghost" id="btn-signout" hidden>Sign out</button></div>
       </div>
       <div id="appearance"></div>
       <div id="backup"></div>
@@ -104,6 +112,7 @@
   </main>
 
   <nav class="bottom-nav" aria-label="Main">
+    <span class="nav-pill" aria-hidden="true"></span>
     <button data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></button>
     <button data-nav="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg><span>Notes</span></button>
     <button data-nav="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 12l2 2 4-4"/></svg><span>Tasks</span></button>

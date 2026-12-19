@@ -1,0 +1,75 @@
+/* ===== Stage 7A: glass on every option, springy motion. Colours stay in tokens.css; the orbit animation is untouched. ===== */
+
+/* A little spring on everything you tap */
+.btn, .chip, .tile-btn, .short, .qitem, .cell, .hcheck, .check, .wd, .fab, #quick-fab, .seg button, .tile, .avatar, .item .grow {
+  transition: transform 0.28s var(--spring), background 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+.btn:active, .chip:active, .tile-btn:active, .short:active, .qitem:active, .cell:active, .hcheck:active, .check:active, .wd:active, .tile:active, .seg button:active { transform: scale(0.94); }
+
+/* Frosted glass for every option: tiles, chips, fields, switches, icon squares */
+.tile-btn, .short, .qitem {
+  background: linear-gradient(160deg, rgb(var(--light-rgb) / 0.1), rgb(var(--light-rgb) / 0.02) 55%, transparent), var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--highlight), 0 8px 20px rgb(0 0 0 / 0.2);
+}
+.chip { background: linear-gradient(180deg, rgb(var(--light-rgb) / 0.1), rgb(var(--light-rgb) / 0.03)), rgb(var(--glass-rgb) / 0.35); border: 1px solid var(--border-strong); box-shadow: var(--highlight); }
+.chip.is-selected { background: linear-gradient(180deg, rgb(var(--light-rgb) / 0.18), rgb(var(--light-rgb) / 0.06)), var(--selected); border-color: var(--edge); }
+.input, select.input, textarea.input { background: rgb(var(--bg-rgb) / 0.5); border: 1px solid var(--border-strong); box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.35); }
+.seg { background: rgb(var(--glass-rgb) / 0.4); border-color: var(--border-strong); box-shadow: var(--highlight); }
+.ico { background: linear-gradient(145deg, rgb(var(--light-rgb) / 0.22), rgb(var(--light-rgb) / 0.04)), rgb(var(--glass-rgb) / 0.6); border: 1px solid var(--border-strong); box-shadow: var(--highlight); }
+.card { transition: border-color 0.3s var(--ease); }
+
+/* Bottom bar: one glass pill that glides to the tab you pick */
+.bottom-nav .nav-pill {
+  position: absolute; top: 6px; bottom: 6px; left: 6px; z-index: 0; pointer-events: none;
+  width: calc((100% - 28px) / 5);
+  border-radius: var(--radius-m); border: 1px solid var(--edge);
+  background: linear-gradient(180deg, rgb(var(--light-rgb) / 0.2), rgb(var(--light-rgb) / 0.06)), var(--selected);
+  box-shadow: var(--highlight), 0 4px 14px rgb(0 0 0 / 0.35);
+  transform: translateX(calc(var(--nav-i, 0) * (100% + 4px)));
+  transition: transform 0.5s var(--spring), opacity 0.25s var(--ease);
+}
+.bottom-nav[data-on="0"] .nav-pill { opacity: 0; }
+.bottom-nav button { position: relative; z-index: 1; }
+.bottom-nav button.is-active { background: none; }
+.bottom-nav button.is-active svg { transform: translateY(-2px) scale(1.12); }
+
+/* Screens: gentle slide, then the content rises in one piece after another (only while the screen is entering) */
+@keyframes slide-r { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes slide-l { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes pop-up { from { opacity: 0; transform: translateY(18px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.screen.entering > *, .screen.entering .home-sections > * { animation: rise-in 0.55s var(--ease) both; }
+.screen.entering > :nth-child(2), .screen.entering .home-sections > :nth-child(1) { animation-delay: 0.05s; }
+.screen.entering > :nth-child(3), .screen.entering .home-sections > :nth-child(2) { animation-delay: 0.1s; }
+.screen.entering > :nth-child(4), .screen.entering .home-sections > :nth-child(3) { animation-delay: 0.15s; }
+.screen.entering > :nth-child(5), .screen.entering .home-sections > :nth-child(4) { animation-delay: 0.2s; }
+.screen.entering > :nth-child(6), .screen.entering .home-sections > :nth-child(5) { animation-delay: 0.25s; }
+.screen.entering > :nth-child(n+7), .screen.entering .home-sections > :nth-child(n+6) { animation-delay: 0.3s; }
+.screen.entering .grid > * { animation: pop-up 0.45s var(--spring) both; }
+.screen.entering .grid > :nth-child(1) { animation-delay: 0.12s; }
+.screen.entering .grid > :nth-child(2) { animation-delay: 0.17s; }
+.screen.entering .grid > :nth-child(3) { animation-delay: 0.22s; }
+.screen.entering .grid > :nth-child(n+4) { animation-delay: 0.27s; }
+.screen.entering .bar > i, .screen.entering .progress > span { animation: grow-x 0.9s 0.2s var(--ease) both; transform-origin: left center; }
+
+/* Quick-add: the sheet springs up and the choices fan out; drag it down to close */
+.qmenu-sheet { animation: sheet-up 0.4s var(--spring); }
+.qitem { animation: pop-up 0.42s var(--spring) both; animation-delay: calc(var(--i, 0) * 45ms + 60ms); }
+.grab { width: 40px; height: 4px; margin: 0 auto var(--space-3); border-radius: 4px; background: var(--border-strong); }
+.dialog-box { animation: pop-in 0.35s var(--spring); }
+.dialog { animation: fade-in 0.2s var(--ease); }
+.gate:not(.leaving) { animation: fade-in 0.3s var(--ease); }
+
+/* Loading: a soft light sweeps across the placeholders */
+.skel { position: relative; overflow: hidden; animation: none; background: var(--surface-2); }
+.skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgb(var(--light-rgb) / 0.1) 50%, transparent 80%); transform: translateX(-100%); animation: shimmer 1.5s ease-in-out infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* Home: grouped tools with a fading rule, softer greeting */
+.section-title { display: flex; align-items: center; gap: var(--space-3); }
+.section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border-strong), transparent); }
+#home-greet { background: linear-gradient(180deg, var(--text) 40%, rgb(var(--light-rgb) / 0.72)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.avatar.sm { box-shadow: var(--highlight), 0 4px 12px rgb(0 0 0 / 0.3); }

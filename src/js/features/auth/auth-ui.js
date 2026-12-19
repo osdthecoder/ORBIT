@@ -13,8 +13,7 @@ const pwField = (name, label, auto) =>
 const head = (title, sub) => `<div class="auth-head">${logo(56)}<h1>${title}</h1><p class="muted">${sub}</p></div>`;
 const msg = '<p class="msg" role="alert" hidden></p>';
 const notice = () => isConfigured() ? '' :
-  '<div class="notice">Backend not configured yet. Add your Supabase URL and key in src/js/core/config.js (see supabase/SETUP.md). Until then you can open a preview.</div>' +
-  '<button type="button" class="btn btn-ghost btn-block" data-preview>Preview app without account</button>';
+  '<div class="notice">Sign-in is not set up in this build yet. Add your Supabase URL and key in src/js/core/config.js (see supabase/SETUP.md). ORBIT works fine without an account.</div>';
 
 function friendly(e) {
   if (e.offline) return e.message;
@@ -26,7 +25,8 @@ function friendly(e) {
   return `Something went wrong (code ${e.status}). Please try again.`;
 }
 
-export function runAuth(root) {
+// opts.cancellable: show a "Not now" link on every screen; resolves null when chosen.
+export function runAuth(root, opts = {}) {
   return new Promise((done) => {
     const finish = () => done(session.getSession());
 
@@ -43,6 +43,10 @@ export function runAuth(root) {
       root.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => views[b.dataset.go](); });
       const preview = $('[data-preview]', root);
       if (preview) preview.onclick = () => done({ preview: true });
+      if (opts.cancellable) {
+        root.insertAdjacentHTML('beforeend', '<p class="auth-foot"><button class="link" data-notnow>Not now</button></p>');
+        $('[data-notnow]', root).onclick = () => done(null);
+      }
     };
 
     // fn returns a validation message (string) to show, or nothing on success.

@@ -1,6 +1,19 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 6A** (backup, restore and sync panel; includes everything from Stages 1 to 5C): project architecture, design system (official navy/slate/steel/sage/sand/ivory palette, see `docs/DESIGN.md`), navigation shell, splash, onboarding, sign in/register/password reset, offline-first data layer with sync, Notes, Tasks, Planner, Goals, a 21-day Habit tracker with Atomic Habits ideas, the Living Orbital System animation, a Motivation feature with your own photo, custom Trackers with charts, a customizable Home, a redesigned Home, icons and smoother screen transitions, and the APK build workflow. No ads and no AI features in Version 1.
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 7A** (optional sign-in, grouped Home, glass on every option, springy animations; includes everything up to Stage 6A):
+
+## Stage 7A: new look and optional sign-in
+No new SQL, no workflow change. Upload `orbit-stage7a.zip` (leave it zipped) and run Actions > Build APK. Profile should say "Stage 7A".
+
+**Sign-in is optional now.** ORBIT opens straight into the app. It never shows a sign-in screen by itself. To add an account later: Profile (the round button at the top right of Home) > **Sign in to sync**. Everything already on the phone then syncs up to the account. The sign-in sheet has a **Not now** link on every screen, and the Android back button closes it. **Sign out** removes your data from the phone (it stays in your account) and ORBIT keeps working on this phone.
+
+**Home is grouped:** Notes and Checklists stay as the two big shortcuts at the top, then Plan (Planner, Reminders, Goals), Grow (Habits, Trackers, Motivation) and Tools (Voice notes, Vault, Insights). Customize Home still lets you move, hide and resize sections.
+
+**Glass everywhere:** tiles, chips, fields, switches, icon squares, menus and dialogs share one frosted style. Profile > Appearance > Glass effect (Off, Light, Full) still controls how much blur is used.
+
+**Motion:** the bottom bar has one glass pill that glides to the tab you choose; buttons and tiles press with a spring; each screen slides in and its content rises in one piece after another (only when you open the screen, never again while you use it); progress bars fill; the + menu springs up with choices fanning out, and you can drag it down to close; loading placeholders shimmer. Only transform and opacity animate, reduced-motion is respected, and the orbit animation is exactly as before.
+
+**Check on your phone:** the first launch after updating (no sign-in screen), Profile > Sign in to sync > Not now, the gliding bottom bar, the + menu and swiping it down, a slow-phone check with Glass set to Light versus Off.
 
 ## Android-only setup (no PC needed)
 

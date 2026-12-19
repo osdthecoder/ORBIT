@@ -93,11 +93,6 @@ h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: var(--space-2); }
 .btn, .chip, .cell, .fab, .item .grow, .hcheck, .wd { transition: transform 0.15s var(--ease), background 0.15s var(--ease), border-color 0.15s var(--ease); }
 .chip:active, .cell:active, .item .grow:active, .wd:active { transform: scale(0.96); }
 
-/* Home and Profile: cards rise in one after another (transform and opacity only) */
-#screen-home > *, #screen-profile > * { animation: rise 0.5s var(--ease) both; }
-#screen-home > :nth-child(2), #screen-profile > :nth-child(2) { animation-delay: 0.06s; }
-#screen-home > :nth-child(3), #screen-profile > :nth-child(3) { animation-delay: 0.12s; }
-#screen-home > :nth-child(4) { animation-delay: 0.18s; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* Stage 3D: roomier type, directional screen transitions */

@@ -19,11 +19,13 @@ export function initRouter() {
     current = name;
     document.querySelectorAll('.screen').forEach((s) => {
       const on = s.id === 'screen-' + name;
-      s.classList.remove('slide-l', 'slide-r');
-      if (on) s.classList.add(dir);
+      s.classList.remove('slide-l', 'slide-r', 'entering');
+      if (on) { s.classList.add(dir, 'entering'); setTimeout(() => s.classList.remove('entering'), 1000); }
       s.hidden = !on;
     });
     window.scrollTo(0, 0);
+    const nav = document.querySelector('.bottom-nav'), at = ORDER.indexOf(name);
+    if (nav) { nav.style.setProperty('--nav-i', String(Math.max(0, at))); nav.dataset.on = at >= 0 ? '1' : '0'; }
     buttons.forEach((b) => {
       const active = b.dataset.nav === name;
       b.classList.toggle('is-active', active);

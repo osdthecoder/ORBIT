@@ -32,26 +32,35 @@ import { BUILD } from './core/build-info.js';
 import { showSplash } from './features/splash/splash.js';
 import { runOnboarding } from './features/onboarding/onboarding.js';
 import { runAuth } from './features/auth/auth-ui.js';
+import { accountView, greeting } from './features/auth/mode.js';
+import { toast } from './ui/toast.js';
 import * as session from './features/auth/session.js';
 
 applyAppearance(); // before anything is drawn, so the saved look appears at once
 let routerStarted = false;
 pauseWhenHidden();
 
+// Show who is using the app: an account, or just this phone. Sign-in is optional and never forced.
+function showAccount(sess, offline) {
+  const v = accountView(sess);
+  $('#acct-name').textContent = v.name;
+  $('#acct-email').textContent = v.detail;
+  $('#acct-avatar').textContent = v.letter;
+  $('#home-avatar').textContent = v.letter;
+  $('#acct-offline').hidden = !(offline && v.signedIn);
+  $('#btn-signin').hidden = v.signedIn;
+  $('#btn-signout').hidden = !v.signedIn;
+  $('#acct-why').hidden = v.signedIn;
+  $('#home-greet').textContent = greeting(new Date().getHours(), v.first);
+}
+
 function enterApp(sess, offline) {
   const gate = $('#gate');
   $('#shell').hidden = false;
-  gate.classList.add('leaving'); // fade the splash/sign-in away instead of cutting
+  gate.classList.add('leaving'); // fade the splash away instead of cutting
   setTimeout(() => { gate.hidden = true; gate.classList.remove('leaving'); }, 360);
-  $('#acct-email').textContent = sess.preview ? 'Preview mode (not signed in)' : sess.user.email;
-  $('#acct-offline').hidden = !offline;
-  const name = sess.preview ? '' : (sess.user.name || '').split(' ')[0];
-  const hr = new Date().getHours();
-  $('#home-greet').textContent = (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + (name ? ', ' + name : '');
   $('#home-date').textContent = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-  $('#acct-name').textContent = name || (sess.preview ? 'Preview mode' : 'Your account');
-  $('#acct-avatar').textContent = (name || (sess.preview ? 'P' : sess.user.email) || '?')[0].toUpperCase();
-  $('#home-avatar').textContent = $('#acct-avatar').textContent;
+  showAccount(sess, offline);
   if (!routerStarted) {
     initRouter();
     routerStarted = true;
@@ -101,27 +110,48 @@ async function boot() {
   const gate = $('#gate');
   gate.hidden = false;
   const [state] = await Promise.all([session.restore(), showSplash(gate)]);
-  let sess = state === 'signed-out' ? null : session.getSession();
-  if (!sess) {
-    if (!store.get('onboarded')) {
-      await runOnboarding(gate);
-      store.set('onboarded', true);
-    }
-    sess = await runAuth(gate);
+  const sess = state === 'signed-out' ? null : session.getSession();
+  if (!store.get('onboarded')) {
+    await runOnboarding(gate);
+    store.set('onboarded', true);
   }
   enterApp(sess, state === 'offline');
+  if (!sess && store.get('wasSignedIn')) { store.remove('wasSignedIn'); toast('You were signed out. Sign in again from Profile to keep syncing.'); }
+  if (sess) store.set('wasSignedIn', true);
 }
 
-$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 6A';
+// Optional: add an account later. The sign-in screen opens on top of the app and can always be dismissed.
+async function openSignIn() {
+  const gate = $('#gate');
+  gate.hidden = false;
+  gate.classList.remove('leaving');
+  const sess = await runAuth(gate, { cancellable: true });
+  gate.hidden = true;
+  if (sess && sess.user) {
+    store.set('wasSignedIn', true);
+    showAccount(sess, false);
+    await syncNow();
+    toast('Signed in. Your data is syncing.');
+  }
+}
+
+$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 7A';
+$('#btn-signin').onclick = openSignIn;
 $('#btn-signout').onclick = async () => {
   await syncNow();
-  if ((await pendingCount()) > 0 && !(await confirmDialog('Some changes have not synced yet. Signing out will discard them from this phone.', 'Sign out anyway'))) return;
+  const unsynced = (await pendingCount()) > 0;
+  const ok = await confirmDialog(unsynced
+    ? 'Some changes have not synced yet. Signing out removes everything from this phone, including those changes. Sign out anyway?'
+    : 'Signing out removes your data from this phone. It stays in your account and comes back when you sign in again.', 'Sign out');
+  if (!ok) return;
   await session.signOut();
+  store.remove('wasSignedIn');
   await clearLocal();
   document.dispatchEvent(new Event('orbit:reset'));
   TABLES.forEach((t) => localStorage.removeItem('orbit.pull.' + t));
-  $('#shell').hidden = true;
-  boot();
+  showAccount(null, false);
+  go('home');
+  toast('Signed out. ORBIT keeps working on this phone.');
 };
 
 boot();

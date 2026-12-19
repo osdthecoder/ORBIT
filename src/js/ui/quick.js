@@ -19,8 +19,8 @@ export function openQuick() {
   const fab = document.getElementById('quick-fab');
   const m = document.createElement('div');
   m.className = 'qmenu';
-  m.innerHTML = '<div class="qmenu-sheet" role="dialog" aria-label="Quick add"><h2>Quick add</h2><div class="qgrid"></div></div>';
-  m.querySelector('.qgrid').innerHTML = ACTIONS.map((a) => `<button class="qitem" data-q="${a.id}">${ico(a.d)}<span>${a.label}</span></button>`).join('');
+  m.innerHTML = '<div class="qmenu-sheet" role="dialog" aria-label="Quick add"><div class="grab" aria-hidden="true"></div><h2>Quick add</h2><div class="qgrid"></div></div>';
+  m.querySelector('.qgrid').innerHTML = ACTIONS.map((a, i) => `<button class="qitem" style="--i:${i}" data-q="${a.id}">${ico(a.d)}<span>${a.label}</span></button>`).join('');
   const close = () => { m.remove(); fab && fab.classList.remove('open'); };
   m.onclick = (e) => { if (e.target === m) close(); };
   m.querySelectorAll('[data-q]').forEach((b) => {
@@ -32,6 +32,12 @@ export function openQuick() {
       setTimeout(() => document.dispatchEvent(new CustomEvent('orbit:quick', { detail: a.id })), 0);
     };
   });
+  // Swipe the sheet down (from its top edge) to close it.
+  const sheet = m.querySelector('.qmenu-sheet');
+  let y0 = null, dy = 0;
+  sheet.addEventListener('touchstart', (e) => { if (e.target.closest('.grab, h2')) y0 = e.touches[0].clientY; }, { passive: true });
+  sheet.addEventListener('touchmove', (e) => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); sheet.style.transition = 'none'; sheet.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  sheet.addEventListener('touchend', () => { if (y0 === null) return; if (dy > 80) close(); else { sheet.style.transition = 'transform 0.25s'; sheet.style.transform = ''; } y0 = null; dy = 0; });
   m.setAttribute('data-qclose', '');
   document.body.append(m);
   fab && fab.classList.add('open');

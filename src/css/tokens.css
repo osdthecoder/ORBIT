@@ -69,3 +69,6 @@ html[data-dark="black"] {
   --surface-solid: #111113; --surface-2: rgb(60 62 66 / 0.4); --selected: #2B2C30; --core: #2B2C30; --primary-soft: rgb(50 52 55 / 0.6);
 }
 :root { --glass-blur: 8px; --bg-dim: 0; }
+
+/* Motion */
+:root { --spring: cubic-bezier(0.34, 1.56, 0.64, 1); }
