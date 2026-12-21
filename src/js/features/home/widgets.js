@@ -9,6 +9,7 @@ import { eventsOn } from '../planner/logic.js';
 import { addDays, parse, localDay } from '../../core/dates.js';
 import { recentIds, sortRecent } from '../notes/recent.js';
 import { groups, complete, fireAt } from '../reminders/logic.js';
+import { snippet } from '../notes/logic.js';
 import { loadLayout } from './customize.js';
 import { sizeOf } from './layout.js';
 
@@ -75,8 +76,8 @@ async function refresh() {
   }
 
   if (!lay.hidden.includes('notes')) {
-    const recent = sortRecent(notes, recentIds()).slice(0, limit('notes'));
-    roots.notes.innerHTML = `<div class="card widget">${head('Recent notes', 'All', 'notes')}${recent.map((n) => `<div class="wrow"><button class="grow" data-note="${n.id}"><div class="t">${esc(n.title || 'Untitled')}</div><div class="m">${esc((n.body || '').slice(0, 70))}</div></button></div>`).join('') || empty('No notes yet.')}</div>`;
+    const recent = sortRecent(notes.filter((n) => !n.archived), recentIds()).slice(0, limit('notes'));
+    roots.notes.innerHTML = `<div class="card widget">${head('Recent notes', 'All', 'notes')}${recent.map((n) => `<div class="wrow"><button class="grow" data-note="${n.id}"><div class="t">${esc(n.title || 'Untitled')}</div><div class="m">${esc(snippet(n, 70))}</div></button></div>`).join('') || empty('No notes yet.')}</div>`;
     roots.notes.querySelectorAll('[data-note]').forEach((b) => { b.onclick = () => { go('notes'); setTimeout(() => document.dispatchEvent(new CustomEvent('orbit:open-note', { detail: b.dataset.note })), 0); }; });
     wire(roots.notes);
   }

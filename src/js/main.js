@@ -135,7 +135,7 @@ async function openSignIn() {
   }
 }
 
-$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 7A';
+$('#build-id').textContent = 'Build ' + BUILD.id + (BUILD.time ? ' \u00b7 ' + BUILD.time : '') + ' \u00b7 Stage 7B';
 $('#btn-signin').onclick = openSignIn;
 $('#btn-signout').onclick = async () => {
   await syncNow();

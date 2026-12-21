@@ -1,6 +1,18 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 7A** (optional sign-in, grouped Home, glass on every option, springy animations; includes everything up to Stage 6A):
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 7B** (richer notes; includes everything up to Stage 7A):
+
+## Stage 7B: Notes upgrade (needs one small SQL run)
+**Before using it:** in Supabase open SQL Editor > New query, paste the whole of `supabase/migration-7b.sql` (or run the full `supabase/schema.sql` again) and tap Run. It only adds four columns to your notes and never touches existing data. Until you run it, new notes work on your phone but the sync badge shows Failed (nothing is lost; it retries after the SQL has run). Then upload `orbit-stage7b.zip` (leave it zipped) and run Actions > Build APK. Profile should say "Stage 7B".
+
+**What's new in Notes**
+- **Checklists inside a note:** add items, tick them off, edit or remove them. The list shows progress like 3/5. **Turn my lines into a checklist** moves each line of your text into checklist items (it asks first).
+- **Pictures:** up to 4 per note, shrunk on your phone before saving. Remove any time. The list shows a small thumbnail.
+- **Favourites and archive:** the Favourite button marks a note with a star. Archive hides it from the main list (find it under the **Archived** chip) with an Undo; Unarchive brings it back. The Home "Recent notes" widget skips archived notes.
+- **Search** now also looks inside checklist items. Filters: All, Favourites, Work, Study, Personal, Archived.
+- Your older notes open as before, with an empty checklist and no pictures.
+
+**Try it:** new note > add a few items > tick two > add a picture > Favourite > close. In the list you should see the star, the 2/n count and the thumbnail. Archive it, then Undo. Try the Archived chip and the search box.
 
 ## Stage 7A: new look and optional sign-in
 No new SQL, no workflow change. Upload `orbit-stage7a.zip` (leave it zipped) and run Actions > Build APK. Profile should say "Stage 7A".

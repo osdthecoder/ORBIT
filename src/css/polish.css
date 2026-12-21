@@ -73,3 +73,12 @@
 .section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border-strong), transparent); }
 #home-greet { background: linear-gradient(180deg, var(--text) 40%, rgb(var(--light-rgb) / 0.72)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .avatar.sm { box-shadow: var(--highlight), 0 4px 12px rgb(0 0 0 / 0.3); }
+
+/* Notes: favourites, thumbnails, checklist rows, picture grid */
+.star { color: var(--text); }
+.note-thumb { width: 52px; height: 52px; flex: none; border-radius: 10px; object-fit: cover; border: 1px solid var(--border-strong); }
+.input.ci { flex: 1; min-width: 0; padding: var(--space-2) var(--space-3); }
+.thumbs { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+.thumb { position: relative; }
+.thumb img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-s); border: 1px solid var(--border-strong); }
+.thumb .x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--edge); background: rgb(var(--bg-rgb) / 0.75); color: var(--text); font-size: 1.1rem; line-height: 1; }

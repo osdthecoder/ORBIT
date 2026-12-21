@@ -17,6 +17,12 @@ create table if not exists public.notes (
   deleted_at timestamptz
 );
 
+-- Stage 7B: richer notes (checklists, pictures, favourites, archive)
+alter table public.notes add column if not exists favorite boolean not null default false;
+alter table public.notes add column if not exists archived boolean not null default false;
+alter table public.notes add column if not exists checklist jsonb not null default '[]';
+alter table public.notes add column if not exists images jsonb not null default '[]';
+
 create table if not exists public.tasks (
   id uuid primary key,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,

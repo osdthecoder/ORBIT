@@ -104,3 +104,8 @@ Visual refresh only (CSS in `base.css`, small markup changes in `customize.js`, 
 ## Stage 7A (optional sign-in, glass, motion)
 - Startup: splash, first-run onboarding, then straight into the app. `features/auth/mode.js` (pure) decides how the account is shown (an account, or "This phone"). `openSignIn()` in `main.js` opens the existing sign-in screens on top of the app with `runAuth(root, { cancellable: true })`; "Not now" resolves null. After signing in the normal sync pushes the local data. Signing out clears local data (so another account can never receive it) and returns to local mode.
 - `css/polish.css` holds the glass layer and motion. `router.js` sets `--nav-i` on the bottom bar so one pill glides between tabs, and adds an `entering` class to the screen being shown for one second (so entrance animations never replay on re-render). `ui/quick.js` fans out the quick-add choices and supports swipe-down to close; `ui/back.js` closes the sign-in sheet first.
+
+## Stage 7B (notes upgrade)
+- `features/notes/logic.js` (pure): `normalize` gives older notes safe defaults and drops bad data (only safe JPEG data URLs, at most 4 pictures, 100 checklist items of 200 characters); checklist helpers; `filterNotes` for the views All / Favourites / category / Archived plus search that includes checklist text; `snippet` for list and Home widget.
+- `features/notes/notes.js`: list with filter chips, and an editor with checklist and picture cards (autosave 600 ms after any change). Archive shows an Undo toast.
+- Database: `notes` gains `favorite`, `archived`, `checklist` (jsonb) and `images` (jsonb); see `supabase/migration-7b.sql`. Backup, restore and sync need no change because rows are saved whole.
