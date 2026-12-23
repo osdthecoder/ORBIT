@@ -6,7 +6,7 @@ const clamp = (n) => Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
 export function liveProgress(goal, milestones, tasks) {
   if (goal.progress_mode === 'manual') return clamp(goal.manual_progress);
   const ms = milestones.filter((m) => m.goal_id === goal.id);
-  const ts = tasks.filter((t) => t.goal_id === goal.id);
+  const ts = tasks.filter((t) => t.goal_id === goal.id && (!t.repeat || t.repeat === 'none') && !t.source_id);
   const total = ms.length + ts.length;
   return total ? clamp((100 * (ms.filter((m) => m.done).length + ts.filter((t) => t.done).length)) / total) : 0;
 }

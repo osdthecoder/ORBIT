@@ -41,6 +41,13 @@ alter table public.tasks add column if not exists goal_id uuid;
 -- Stage 4A: when a task was completed (powers Insights)
 alter table public.tasks add column if not exists completed_at timestamptz;
 
+-- Stage 7C: repeating tasks, your own order, and history (a finished repeat is saved as a done copy)
+alter table public.tasks add column if not exists repeat text not null default 'none';
+alter table public.tasks drop constraint if exists tasks_repeat_check;
+alter table public.tasks add constraint tasks_repeat_check check (repeat in ('none','daily','weekdays','weekly','monthly'));
+alter table public.tasks add column if not exists position integer not null default 0;
+alter table public.tasks add column if not exists source_id uuid;
+
 create table if not exists public.events (
   id uuid primary key,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,

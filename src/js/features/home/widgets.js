@@ -3,7 +3,7 @@ import { repo } from '../../core/repo.js';
 import { go } from '../../core/router.js';
 import { onStatus } from '../../core/sync.js';
 import { toast } from '../../ui/toast.js';
-import { toggleDone, withDone } from '../tasks/actions.js';
+import { completeTask } from '../tasks/actions.js';
 import { progress, health, HEALTH_LABEL } from '../goals/logic.js';
 import { eventsOn } from '../planner/logic.js';
 import { addDays, parse, localDay } from '../../core/dates.js';
@@ -52,8 +52,8 @@ async function refresh() {
     roots.tasks.querySelectorAll('[data-w-done]').forEach((b) => {
       b.onclick = async () => {
         const task = tasks.find((x) => x.id === b.dataset.wDone);
-        await toggleDone(R.tasks, task);
-        toast('Task completed', 'Undo', () => R.tasks.save(withDone(task, false)));
+        const res = await completeTask(R.tasks, task);
+        toast(res.recurring ? 'Done. Next one is scheduled.' : 'Task completed', 'Undo', () => res.undo());
       };
     });
     wire(roots.tasks);

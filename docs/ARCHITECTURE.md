@@ -109,3 +109,8 @@ Visual refresh only (CSS in `base.css`, small markup changes in `customize.js`, 
 - `features/notes/logic.js` (pure): `normalize` gives older notes safe defaults and drops bad data (only safe JPEG data URLs, at most 4 pictures, 100 checklist items of 200 characters); checklist helpers; `filterNotes` for the views All / Favourites / category / Archived plus search that includes checklist text; `snippet` for list and Home widget.
 - `features/notes/notes.js`: list with filter chips, and an editor with checklist and picture cards (autosave 600 ms after any change). Archive shows an Undo toast.
 - Database: `notes` gains `favorite`, `archived`, `checklist` (jsonb) and `images` (jsonb); see `supabase/migration-7b.sql`. Backup, restore and sync need no change because rows are saved whole.
+
+## Stage 7C (tasks upgrade)
+- `features/tasks/recurrence.js` (pure): next due date for daily, weekdays, weekly, monthly. `logic.js` (pure): sort by due date or by position, new-task-on-top, reorder of a filtered list without disturbing hidden tasks, history grouping and counts. `actions.js`: `completeTask` returns `{ recurring, undo }`; finishing a repeating task saves a done copy (`source_id` points at the original, `repeat` is `none`) and moves the original to its next date, so history reuses the `tasks` table, sync and backup. `ui/dragsort.js`: pointer-based drag handle with a pure landing-spot calculation.
+- Database: `tasks` gains `repeat`, `position`, `source_id` (`supabase/migration-7c.sql`).
+- Goals ignore repeating tasks and their copies when working out progress.

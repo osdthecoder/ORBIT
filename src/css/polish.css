@@ -82,3 +82,10 @@
 .thumb { position: relative; }
 .thumb img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-s); border: 1px solid var(--border-strong); }
 .thumb .x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--edge); background: rgb(var(--bg-rgb) / 0.75); color: var(--text); font-size: 1.1rem; line-height: 1; }
+
+/* Tasks: drag handle, repeat, sort row */
+.drag { flex: none; width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); font-size: 1.15rem; border-radius: var(--radius-s); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.drag:active { color: var(--text); background: var(--surface-2); }
+.item.dragging { position: relative; z-index: 3; background: var(--surface-solid); border-radius: var(--radius-s); box-shadow: var(--shadow); transition: none; }
+.sortlabel { align-self: center; margin-right: var(--space-1); }
+.check:disabled { opacity: 0.55; }

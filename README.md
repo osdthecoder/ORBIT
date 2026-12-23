@@ -1,6 +1,17 @@
 # OBSYRA ORBIT: Your Life. In Order.
 
-Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 7B** (richer notes; includes everything up to Stage 7A):
+Android productivity app (Capacitor + vanilla JS + Supabase). This is **Stage 7C** (tasks upgrade; includes everything up to Stage 7B):
+
+## Stage 7C: Tasks upgrade (needs one small SQL run)
+**Before using it:** in Supabase open SQL Editor > New query, paste the whole of `supabase/migration-7c.sql` (or run the full `supabase/schema.sql` again) and tap Run. It only adds three columns to your tasks and never touches existing data. If you skipped the Notes one (`migration-7b.sql`), run the full `schema.sql` instead: it includes both. Until you run it, new task changes show Failed in the sync badge (nothing is lost; it retries after the SQL has run). Then upload `orbit-stage7c.zip` (leave it zipped) and run Actions > Build APK. Profile should say "Stage 7C".
+
+**Repeating tasks:** when you add or edit a task, choose **Repeat**: Every day, Weekdays, Every week or Every month. Ticking a repeating task keeps it open and moves it to its next date (done early: the one after its date; done late: the next one after today, so you never get a backlog). The finished one is saved as a done copy, so it shows in History. Its steps are reset for next time. The message has an **Undo**. The 31st clamps to the last day of shorter months.
+
+**Reorder:** the Sort row lets you choose **Due date** or **My order**. In My order each task has a handle (the three bars) on the left: touch and drag it up or down. If dragging feels awkward, open a task and use **Move up** / **Move down**. New tasks appear at the top. Your choice is remembered. Filters (category, priority) only show part of the list: the hidden tasks keep their places.
+
+**History:** the **History** chip shows finished tasks grouped by day (Today, Yesterday, dates) with "done this week / last 30 days / in total". Repeating tasks show how many times you finished them. Goals do not count repeating tasks in their progress, and Insights counts every finished repeat.
+
+**Try it:** add "Water plants", Repeat = Every week. Tick it: it moves a week ahead and appears in History. Tap Undo. Switch to My order and drag a task. Open History.
 
 ## Stage 7B: Notes upgrade (needs one small SQL run)
 **Before using it:** in Supabase open SQL Editor > New query, paste the whole of `supabase/migration-7b.sql` (or run the full `supabase/schema.sql` again) and tap Run. It only adds four columns to your notes and never touches existing data. Until you run it, new notes work on your phone but the sync badge shows Failed (nothing is lost; it retries after the SQL has run). Then upload `orbit-stage7b.zip` (leave it zipped) and run Actions > Build APK. Profile should say "Stage 7B".
